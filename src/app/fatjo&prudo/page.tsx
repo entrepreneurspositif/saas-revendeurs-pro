@@ -6,6 +6,7 @@ import ThemeSelector from '@/components/ThemeSelector';
 import AdminAnalyticsSection from '@/components/AdminAnalyticsSection';
 import AdminSaasSection from '@/components/AdminSaasSection';
 import AiDescriptionModal from '@/components/AiDescriptionModal';
+import MarketingContentGenerator from '@/components/MarketingContentGenerator';
 import {
   Crown,
   ShieldCheck,
@@ -5237,6 +5238,14 @@ export default function AdminDashboardPage() {
                 );
               })()}
             </div>
+
+            {/* SECTION 4: STUDIO CONTENU RÉSEAUX SOCIAUX & PROMPTS VIDÉOS PUB */}
+            <MarketingContentGenerator
+              mode="admin"
+              storeName="Abonnements Pro"
+              baseUrl="https://abonnementspro.com"
+              products={products}
+            />
           </div>
         )}
 

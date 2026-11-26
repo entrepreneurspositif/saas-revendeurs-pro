@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import MarketingContentGenerator from '@/components/MarketingContentGenerator';
 import {
   Store,
   TrendingUp,
@@ -352,7 +353,7 @@ export default function ResellerDashboardPage() {
   const [uploadLogoSuccess, setUploadLogoSuccess] = useState<string | null>(null);
 
   // Marketing & Traffic Analytics State
-  const [marketingSubTab, setMarketingSubTab] = useState<'analytics' | 'pixels' | 'telegram'>('analytics');
+  const [marketingSubTab, setMarketingSubTab] = useState<'analytics' | 'pixels' | 'telegram' | 'content'>('analytics');
   const [analyticsData, setAnalyticsData] = useState<any>(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState<boolean>(false);
   const [marketingSettings, setMarketingSettings] = useState<any>({
@@ -5735,7 +5736,7 @@ export default function ResellerDashboardPage() {
               </div>
 
               {/* Sub-tabs buttons */}
-              <div className="flex items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 shrink-0">
                 <button
                   onClick={() => setMarketingSubTab('analytics')}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
@@ -5746,6 +5747,18 @@ export default function ResellerDashboardPage() {
                 >
                   <BarChart3 className="w-4 h-4" />
                   <span>Statistiques & Visites</span>
+                </button>
+
+                <button
+                  onClick={() => setMarketingSubTab('content')}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+                    marketingSubTab === 'content'
+                      ? 'bg-gradient-to-r from-purple-500 to-sky-500 text-white shadow-md'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4" />
+                  <span>Contenus &amp; Vidéos Pub</span>
                 </button>
 
                 <button
@@ -6331,6 +6344,22 @@ export default function ResellerDashboardPage() {
                   </button>
                 </div>
               </form>
+            )}
+
+            {/* SUB-TAB 4: CONTENUS RÉSEAUX & PROMPTS VIDÉO */}
+            {marketingSubTab === 'content' && (
+              <div className="animate-in fade-in duration-200">
+                <MarketingContentGenerator
+                  mode="reseller"
+                  storeName={storeSettings.storeName || reseller?.storeName || reseller?.name || 'Ma Boutique'}
+                  baseUrl={
+                    storeSettings.customDomain
+                      ? `https://${storeSettings.customDomain}`
+                      : `https://${reseller?.subdomain || 'boutique'}.abonnementspro.com`
+                  }
+                  products={products}
+                />
+              </div>
             )}
 
             {/* SUB-TAB 3: NOTIFICATIONS TELEGRAM */}
