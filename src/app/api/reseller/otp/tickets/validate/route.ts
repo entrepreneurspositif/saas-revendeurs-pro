@@ -61,11 +61,14 @@ export async function POST(req: NextRequest) {
           order: completedOrder,
         });
       }
-      return NextResponse.json({
-        success: true,
-        message: 'Numéro déjà activé. En attente de réception du SMS.',
-        order: otpOrder,
-      });
+      if (otpOrder.tzid > 0 || (otpOrder.phone && otpOrder.phone.trim() !== '')) {
+        return NextResponse.json({
+          success: true,
+          message: 'Numéro déjà activé. En attente de réception du SMS.',
+          order: otpOrder,
+        });
+      }
+      // Otherwise (WAITING_SMS but tzid === 0 and no phone): allow retrying OnlineSIM or manual phone below
     }
 
     let assignedPhone = '';
@@ -105,10 +108,14 @@ export async function POST(req: NextRequest) {
     }
 
     // Atomic status transition lock: only credit profit if transitioning from PENDING_PAYMENT
+    const wasPendingPayment = otpOrder.status === 'PENDING_PAYMENT';
     const atomicLock = await prisma.otpOrder.updateMany({
       where: {
         id: otpOrder.id,
-        status: 'PENDING_PAYMENT',
+        OR: [
+          { status: 'PENDING_PAYMENT' },
+          { status: 'WAITING_SMS', tzid: 0, phone: '' },
+        ],
       },
       data: {
         phone: assignedPhone,
@@ -133,8 +140,8 @@ export async function POST(req: NextRequest) {
       where: { id: otpOrder.id },
     });
 
-    // Credit reseller profit to their wallet (exactly once)
-    if (otpOrder.resellerProfit > 0) {
+    // Credit reseller profit to their wallet (exactly once, only when transitioning from PENDING_PAYMENT)
+    if (wasPendingPayment && otpOrder.resellerProfit > 0) {
       await prisma.tenant.update({
         where: { id: sessionToken },
         data: {

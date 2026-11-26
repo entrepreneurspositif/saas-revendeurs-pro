@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createSupplierDriver } from '@/lib/suppliers/factory';
 import { sendTelegramNotification } from '@/lib/telegram';
+import { provisionOtpOrderOnPayment } from '@/lib/onlinesim';
 
 export const dynamic = 'force-dynamic';
 
@@ -263,23 +264,30 @@ async function processCallback(req: NextRequest) {
 
   if (otpOrder) {
     if (otpOrder.status === 'PENDING_PAYMENT' && isSuccessful) {
-      await prisma.otpOrder.update({
-        where: { id: otpOrder.id },
+      const locked = await prisma.otpOrder.updateMany({
+        where: { id: otpOrder.id, status: 'PENDING_PAYMENT' },
         data: { status: 'WAITING_SMS' },
       });
 
-      sendTelegramNotification({
-        title: `Paiement Passerelle Reçu — OTP ${otpOrder.service.toUpperCase()}`,
-        ticketCode: otpOrder.ticketCode,
-        type: 'OTP',
-        amount: `$${otpOrder.sellingPrice.toFixed(2)} USD`,
-        tenantId: otpOrder.tenantId || undefined,
-        storeName: (otpOrder as any).tenant?.storeName || (otpOrder as any).tenant?.name,
-        storeSubdomain: (otpOrder as any).tenant?.subdomain,
-        platformProfit: otpOrder.platformProfit,
-        resellerProfit: otpOrder.resellerProfit,
-        details: `Paiement automatique via Passerelle Partenaire validé ! En attente de SMS.`,
-      }).catch(console.error);
+      if (locked.count > 0) {
+        const provision = await provisionOtpOrderOnPayment(otpOrder);
+        const assignedPhone = provision.phone || otpOrder.phone || '';
+
+        sendTelegramNotification({
+          title: `Paiement Passerelle Reçu — OTP ${otpOrder.service.toUpperCase()}`,
+          ticketCode: otpOrder.ticketCode,
+          type: 'OTP',
+          amount: `$${otpOrder.sellingPrice.toFixed(2)} USD`,
+          tenantId: otpOrder.tenantId || undefined,
+          storeName: (otpOrder as any).tenant?.storeName || (otpOrder as any).tenant?.name,
+          storeSubdomain: (otpOrder as any).tenant?.subdomain,
+          platformProfit: otpOrder.platformProfit,
+          resellerProfit: otpOrder.resellerProfit,
+          details: provision.provisioned
+            ? `Paiement automatique via Passerelle Partenaire validé ! Numéro attribué : ${assignedPhone || 'tzid ' + provision.tzid}. En attente de SMS.`
+            : `Paiement validé, mais attribution OnlineSIM échouée : ${provision.errorMessage}`,
+        }).catch(console.error);
+      }
     }
 
     if (isBrowser) {

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { createSupplierDriver } from '@/lib/suppliers/factory';
 import { sendTelegramNotification, sendResellerTelegramNotification } from '@/lib/telegram';
 import { sendResellerOrderNotificationEmail } from '@/lib/mail';
+import { provisionOtpOrderOnPayment } from '@/lib/onlinesim';
 
 export const dynamic = 'force-dynamic';
 
@@ -292,66 +293,75 @@ async function processCallback(req: NextRequest) {
 
   if (otpOrder) {
     if (otpOrder.status === 'PENDING_PAYMENT' && isSuccessful) {
-      await prisma.otpOrder.update({
-        where: { id: otpOrder.id },
+      const locked = await prisma.otpOrder.updateMany({
+        where: { id: otpOrder.id, status: 'PENDING_PAYMENT' },
         data: { status: 'WAITING_SMS' },
       });
 
-      // Credit Reseller Wallet for OTP sales commission
-      if (otpOrder.tenantId) {
-        const otpProfit = Math.max(0, otpOrder.sellingPrice - (otpOrder.costPrice || 0));
-        if (otpProfit > 0) {
-          try {
-            await prisma.tenant.update({
-              where: { id: otpOrder.tenantId },
-              data: {
-                walletBalance: { increment: otpProfit },
-                totalEarnings: { increment: otpProfit },
-              },
-            });
+      if (locked.count > 0) {
+        const provision = await provisionOtpOrderOnPayment(otpOrder);
+        const assignedPhone = provision.phone || otpOrder.phone || '';
 
-            sendResellerTelegramNotification({
-              tenantId: otpOrder.tenantId,
-              type: 'NEW_OTP',
-              title: `Vente Numéro OTP SMS (${otpOrder.service.toUpperCase()})`,
-              ticketCode: otpOrder.ticketCode,
-              amount: `$${otpOrder.sellingPrice.toFixed(2)} USD`,
-              resellerProfit: `+$${otpProfit.toFixed(2)} USD`,
-              details: `Paiement FeexPay validé ! Numéro OTP : ${otpOrder.phone || 'En cours de réception'}.\nVotre commission nette (+${otpProfit.toFixed(2)} USD) a été créditée sur votre portefeuille.`,
-            }).catch(console.error);
-          } catch (e) {
-            console.error('Error crediting reseller wallet on OTP FeexPay callback:', e);
+        // Credit Reseller Wallet for OTP sales commission
+        if (otpOrder.tenantId) {
+          const otpProfit = Math.max(0, otpOrder.sellingPrice - (otpOrder.costPrice || 0));
+          if (otpProfit > 0) {
+            try {
+              await prisma.tenant.update({
+                where: { id: otpOrder.tenantId },
+                data: {
+                  walletBalance: { increment: otpProfit },
+                  totalEarnings: { increment: otpProfit },
+                },
+              });
+
+              sendResellerTelegramNotification({
+                tenantId: otpOrder.tenantId,
+                type: 'NEW_OTP',
+                title: `Vente Numéro OTP SMS (${otpOrder.service.toUpperCase()})`,
+                ticketCode: otpOrder.ticketCode,
+                amount: `$${otpOrder.sellingPrice.toFixed(2)} USD`,
+                resellerProfit: `+$${otpProfit.toFixed(2)} USD`,
+                details: provision.provisioned
+                  ? `Paiement FeexPay validé ! Numéro OTP attribué : ${assignedPhone || 'En cours de réception'}.\nVotre commission nette (+${otpProfit.toFixed(2)} USD) a été créditée sur votre portefeuille.`
+                  : `Paiement FeexPay validé, mais attribution auto OnlineSIM échouée (${provision.errorMessage}). Attribuez le numéro manuellement depuis votre dashboard.`,
+              }).catch(console.error);
+            } catch (e) {
+              console.error('Error crediting reseller wallet on OTP FeexPay callback:', e);
+            }
           }
         }
-      }
 
-      sendTelegramNotification({
-        title: `Paiement FeexPay Reçu — OTP ${otpOrder.service.toUpperCase()}`,
-        ticketCode: otpOrder.ticketCode,
-        type: 'OTP',
-        amount: `$${otpOrder.sellingPrice.toFixed(2)} USD`,
-        tenantId: otpOrder.tenantId || undefined,
-        storeName: (otpOrder as any).tenant?.storeName || (otpOrder as any).tenant?.name,
-        storeSubdomain: (otpOrder as any).tenant?.subdomain,
-        platformProfit: otpOrder.platformProfit,
-        resellerProfit: otpOrder.resellerProfit,
-        details: `Paiement automatique FeexPay validé ! En attente de réception du SMS.`,
-      }).catch(console.error);
+        sendTelegramNotification({
+          title: `Paiement FeexPay Reçu — OTP ${otpOrder.service.toUpperCase()}`,
+          ticketCode: otpOrder.ticketCode,
+          type: 'OTP',
+          amount: `$${otpOrder.sellingPrice.toFixed(2)} USD`,
+          tenantId: otpOrder.tenantId || undefined,
+          storeName: (otpOrder as any).tenant?.storeName || (otpOrder as any).tenant?.name,
+          storeSubdomain: (otpOrder as any).tenant?.subdomain,
+          platformProfit: otpOrder.platformProfit,
+          resellerProfit: otpOrder.resellerProfit,
+          details: provision.provisioned
+            ? `Paiement automatique FeexPay validé ! Numéro attribué : ${assignedPhone || 'tzid ' + provision.tzid}. En attente de SMS.`
+            : `Paiement FeexPay validé, mais attribution OnlineSIM échouée : ${provision.errorMessage}`,
+        }).catch(console.error);
 
-      // Send Email Notification to Reseller if enabled
-      if (otpOrder.tenantId && (otpOrder as any).tenant) {
-        const t = (otpOrder as any).tenant;
-        if (t.email && t.notifyEmailOnOtp !== false) {
-          await sendResellerOrderNotificationEmail({
-            to: t.email,
-            name: t.name,
-            storeName: t.storeName || t.name,
-            productName: `Activation Numéro OTP (${otpOrder.service.toUpperCase()})`,
-            amount: `$${otpOrder.sellingPrice.toFixed(2)} USD`,
-            customerName: otpOrder.customerName,
-            customerEmail: otpOrder.customerEmail,
-            ticketCode: otpOrder.ticketCode,
-          }).catch(console.error);
+        // Send Email Notification to Reseller if enabled
+        if (otpOrder.tenantId && (otpOrder as any).tenant) {
+          const t = (otpOrder as any).tenant;
+          if (t.email && t.notifyEmailOnOtp !== false) {
+            await sendResellerOrderNotificationEmail({
+              to: t.email,
+              name: t.name,
+              storeName: t.storeName || t.name,
+              productName: `Activation Numéro OTP (${otpOrder.service.toUpperCase()})`,
+              amount: `$${otpOrder.sellingPrice.toFixed(2)} USD`,
+              customerName: otpOrder.customerName,
+              customerEmail: otpOrder.customerEmail,
+              ticketCode: otpOrder.ticketCode,
+            }).catch(console.error);
+          }
         }
       }
     }

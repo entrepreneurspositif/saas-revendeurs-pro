@@ -84,6 +84,7 @@ export async function GET(req: NextRequest) {
         status: otpOrder.status,
         smsCode: otpOrder.smsCode || stateResult.smsCode || null,
         fullSms: otpOrder.fullSms || stateResult.fullSms || null,
+        errorMessage: otpOrder.errorMessage || null,
         paymentInstructions: otpOrder.paymentInstructions,
         timeRemaining: stateResult.timeRemaining || 900,
         createdAt: otpOrder.createdAt,

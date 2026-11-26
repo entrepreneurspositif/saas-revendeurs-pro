@@ -337,3 +337,62 @@ export async function getOnlineSimState(tzid: number, createdAt?: Date) {
     };
   }
 }
+
+/**
+ * Provision an OnlineSIM virtual number for a newly paid OTP order.
+ * Idempotent if tzid is already assigned (> 0).
+ */
+export async function provisionOtpOrderOnPayment(otpOrder: {
+  id: string;
+  service: string;
+  country: string;
+  costPrice: number;
+  tzid: number;
+  phone: string;
+}) {
+  if (otpOrder.tzid > 0) {
+    return {
+      provisioned: true,
+      phone: otpOrder.phone || '',
+      tzid: otpOrder.tzid,
+      errorMessage: null as string | null,
+    };
+  }
+
+  const result = await buyOnlineSimNumber(otpOrder.service, otpOrder.country, otpOrder.costPrice);
+
+  if (result.success) {
+    await prisma.otpOrder.update({
+      where: { id: otpOrder.id },
+      data: {
+        tzid: result.tzid || 0,
+        phone: result.phone || '',
+        costPrice: result.costPrice || otpOrder.costPrice,
+        status: 'WAITING_SMS',
+        errorMessage: null,
+      },
+    });
+    return {
+      provisioned: true,
+      phone: result.phone || '',
+      tzid: result.tzid || 0,
+      errorMessage: null as string | null,
+    };
+  }
+
+  const errMsg = result.message || 'Numéro indisponible sur OnlineSIM';
+  await prisma.otpOrder.update({
+    where: { id: otpOrder.id },
+    data: {
+      status: 'WAITING_SMS',
+      errorMessage: errMsg,
+    },
+  });
+
+  return {
+    provisioned: false,
+    phone: '',
+    tzid: 0,
+    errorMessage: errMsg,
+  };
+}

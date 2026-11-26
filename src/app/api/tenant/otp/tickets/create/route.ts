@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
     }
 
     const tariffs = await getOnlineSimTariffs(country);
-    const serviceObj = tariffs.find((s) => s.code === service) || {
+    const serviceObj = tariffs.find((s) => s.code.toLowerCase() === service.toLowerCase()) || {
       name: service,
       priceUSD: 0.30,
       sellingPriceUSD: 0.45,
