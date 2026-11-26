@@ -2667,6 +2667,13 @@ export default function TenantStorefrontPage() {
                     </span>
                   </div>
 
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-[11px] text-amber-200/90 leading-relaxed">
+                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>
+                      <strong className="text-amber-300">Important :</strong> Veuillez lire attentivement la description du produit ci-dessus avant de passer votre commande.
+                    </span>
+                  </div>
+
                   <button
                     type="submit"
                     disabled={creatingTicket}
@@ -2755,7 +2762,7 @@ export default function TenantStorefrontPage() {
                       ) : (
                         <CreditCard className="w-3.5 h-3.5 text-[#00E5FF]" />
                       )}
-                      <span>{payingGateway === 'FEEXPAY' ? 'Redirection FeexPay...' : 'Payer avec FeexPay'}</span>
+                      <span>{payingGateway === 'FEEXPAY' ? 'Redirection Paiement Mobile...' : 'Paiement Mobile'}</span>
                     </button>
 
                     <button
@@ -2769,20 +2776,20 @@ export default function TenantStorefrontPage() {
                       ) : (
                         <Zap className="w-3.5 h-3.5 text-[#A5B4FC]" />
                       )}
-                      <span>{payingGateway === 'MONEROO' ? 'Redirection Moneroo...' : 'Payer avec Moneroo'}</span>
+                      <span>{payingGateway === 'MONEROO' ? 'Redirection Paiement Mobile...' : 'Paiement Mobile & Carte'}</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Payment instructions */}
-                <div className="space-y-2">
-                  <span className="text-xs font-black text-white flex items-center gap-1.5">
-                    <KeyRound className="w-4 h-4 text-amber-400" />
-                    <span>Instructions de Règlement Manuel :</span>
+                {/* Product description alert (replaces manual payment instructions) */}
+                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1.5">
+                  <span className="text-xs font-black text-amber-400 flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>Important : Lisez la description du produit</span>
                   </span>
-                  <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed">
-                    {createdTicketResult.paymentInstructions}
-                  </div>
+                  <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                    Veuillez lire attentivement la description du produit (conditions d&apos;utilisation, durée, compatibilité et mode de livraison) avant de passer et de valider votre commande.
+                  </p>
                 </div>
 
                 {/* Direct WhatsApp notify */}
@@ -2993,7 +3000,7 @@ export default function TenantStorefrontPage() {
                       ) : (
                         <CreditCard className="w-3.5 h-3.5 text-[#00E5FF]" />
                       )}
-                      <span>{payingGateway === 'FEEXPAY' ? 'Redirection FeexPay...' : 'Payer avec FeexPay'}</span>
+                      <span>{payingGateway === 'FEEXPAY' ? 'Redirection Paiement Mobile...' : 'Paiement Mobile'}</span>
                     </button>
 
                     <button
@@ -3007,19 +3014,19 @@ export default function TenantStorefrontPage() {
                       ) : (
                         <Zap className="w-3.5 h-3.5 text-[#A5B4FC]" />
                       )}
-                      <span>{payingGateway === 'MONEROO' ? 'Redirection Moneroo...' : 'Payer avec Moneroo'}</span>
+                      <span>{payingGateway === 'MONEROO' ? 'Redirection Paiement Mobile...' : 'Paiement Mobile & Carte'}</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <span className="text-xs font-black text-white flex items-center gap-1.5">
-                    <KeyRound className="w-4 h-4 text-amber-400" />
-                    <span>Instructions de Règlement Manuel :</span>
+                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1.5">
+                  <span className="text-xs font-black text-amber-400 flex items-center gap-1.5">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>Important : Lisez la description du produit</span>
                   </span>
-                  <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed">
-                    {createdOtpTicketResult.paymentInstructions}
-                  </div>
+                  <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                    Veuillez lire attentivement la description du service (conditions d&apos;utilisation et compatibilité) avant de passer et de valider votre commande.
+                  </p>
                 </div>
 
                 {createdOtpTicketResult.resellerWhatsApp && (
@@ -3311,7 +3318,7 @@ export default function TenantStorefrontPage() {
                           ) : (
                             <CreditCard className="w-3.5 h-3.5 text-[#00E5FF]" />
                           )}
-                          <span>{payingGateway === 'FEEXPAY' ? 'Redirection FeexPay...' : 'Régler avec FeexPay'}</span>
+                          <span>{payingGateway === 'FEEXPAY' ? 'Redirection Paiement Mobile...' : 'Paiement Mobile'}</span>
                         </button>
 
                         <button
@@ -3325,19 +3332,20 @@ export default function TenantStorefrontPage() {
                           ) : (
                             <Zap className="w-3.5 h-3.5 text-[#A5B4FC]" />
                           )}
-                          <span>{payingGateway === 'MONEROO' ? 'Redirection Moneroo...' : 'Régler avec Moneroo'}</span>
+                          <span>{payingGateway === 'MONEROO' ? 'Redirection Paiement Mobile...' : 'Paiement Mobile & Carte'}</span>
                         </button>
                       </div>
                     </div>
 
-                    {ticketLookupResult.paymentInstructions && (
-                      <div className="space-y-1.5">
-                        <span className="text-[11px] font-bold text-slate-400">Ou instructions de paiement manuel :</span>
-                        <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 whitespace-pre-wrap font-sans">
-                          {ticketLookupResult.paymentInstructions}
-                        </div>
-                      </div>
-                    )}
+                    <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-1.5">
+                      <span className="text-xs font-black text-amber-400 flex items-center gap-1.5">
+                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                        <span>Important : Lisez la description du produit</span>
+                      </span>
+                      <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                        Veuillez lire attentivement la description du produit (conditions d&apos;utilisation, durée, compatibilité et mode de livraison) avant de valider votre commande.
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>

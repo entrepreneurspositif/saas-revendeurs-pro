@@ -591,14 +591,12 @@ export default function ExclusifsPage() {
                     </div>
                   </div>
 
-                  {createdOrder.paymentInstructions && (
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-xs font-extrabold text-white">Instructions de Règlement :</span>
-                      <div className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed max-h-48 overflow-y-auto">
-                        {createdOrder.paymentInstructions}
-                      </div>
-                    </div>
-                  )}
+                  <div className="bg-amber-500/10 p-3.5 rounded-xl border border-amber-500/30 space-y-1 pt-2">
+                    <span className="text-xs font-black text-amber-400">Important : Lisez la description du produit</span>
+                    <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                      Veuillez lire attentivement la description complète du produit avant de passer et de valider votre commande.
+                    </p>
+                  </div>
                 </div>
 
                 <div className="pt-2 flex justify-end">

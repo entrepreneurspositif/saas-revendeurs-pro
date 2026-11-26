@@ -878,8 +878,8 @@ export default function ResellerProductSalesPage() {
                           <Zap className="w-5 h-5 fill-current" />
                         </div>
                         <div>
-                          <div className="font-bold text-white text-xs">Paiement Mobile Money Direct</div>
-                          <div className="text-[10px] text-slate-400">Wave, Orange Money, MTN, Moov (FeexPay)</div>
+                          <div className="font-bold text-white text-xs">Paiement Mobile</div>
+                          <div className="text-[10px] text-slate-400">Wave, Orange Money, MTN, Moov</div>
                         </div>
                       </div>
                       <ArrowRight className="w-4 h-4 text-sky-400 group-hover:translate-x-1 transition-transform" />
@@ -901,7 +901,7 @@ export default function ResellerProductSalesPage() {
                           <CreditCard className="w-5 h-5" />
                         </div>
                         <div>
-                          <div className="font-bold text-white text-xs">Moneroo (Mobile Money & Carte)</div>
+                          <div className="font-bold text-white text-xs">Paiement Mobile & Carte</div>
                           <div className="text-[10px] text-slate-400">Paiement multi-pays instantané</div>
                         </div>
                       </div>
@@ -930,18 +930,16 @@ export default function ResellerProductSalesPage() {
                     </button>
                   </div>
 
-                  {/* Manual Payment Instructions if configured */}
-                  {storeData?.paymentInstructions && (
-                    <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs space-y-2">
-                      <div className="font-bold text-amber-300 flex items-center gap-1.5">
-                        <Ticket className="w-3.5 h-3.5" />
-                        <span>Instructions de paiement manuel :</span>
-                      </div>
-                      <p className="text-slate-300 text-[11px] whitespace-pre-line leading-relaxed">
-                        {storeData.paymentInstructions}
-                      </p>
+                  {/* Product description alert (replaces manual payment instructions) */}
+                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs space-y-1.5">
+                    <div className="font-black text-amber-400 flex items-center gap-1.5">
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                      <span>Important : Lisez la description du produit</span>
                     </div>
-                  )}
+                    <p className="text-amber-200/90 text-[11px] leading-relaxed">
+                      Veuillez lire attentivement la description complète du produit (conditions d&apos;utilisation, durée, compatibilité et mode de livraison) avant de passer et de valider votre commande.
+                    </p>
+                  </div>
 
                   {/* Reset order button */}
                   <button

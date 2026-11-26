@@ -470,17 +470,15 @@ export default function OtpServicesPage() {
                   </button>
                 </div>
 
-                {activeOrder.paymentInstructions && (
-                  <div className="space-y-2">
-                    <span className="text-xs font-extrabold text-white flex items-center space-x-1.5">
-                      <KeyRound className="w-4 h-4 text-amber-400" />
-                      <span>Instructions de Règlement :</span>
-                    </span>
-                    <div className="bg-slate-900/90 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed">
-                      {activeOrder.paymentInstructions}
-                    </div>
-                  </div>
-                )}
+                <div className="bg-amber-500/10 p-3.5 rounded-xl border border-amber-500/30 space-y-1">
+                  <span className="text-xs font-black text-amber-400 flex items-center space-x-1.5">
+                    <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>Important : Lisez la description du service</span>
+                  </span>
+                  <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                    Veuillez lire attentivement la description et les conditions du service avant de passer et de valider votre commande.
+                  </p>
+                </div>
 
                 <div className="flex items-center space-x-2 text-xs text-slate-400 bg-amber-500/10 border border-amber-500/20 p-3.5 rounded-xl">
                   <RefreshCcw className="w-4 h-4 text-amber-400 animate-spin shrink-0" />
@@ -796,7 +794,7 @@ export default function OtpServicesPage() {
                   <div className="flex items-center justify-between">
                     <span className="font-extrabold text-xs text-white flex items-center space-x-1.5">
                       <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                      <span>Paiement Instantané FeexPay</span>
+                      <span>Paiement Mobile</span>
                     </span>
                     <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                       MTN, Moov, Wave, CB
@@ -810,12 +808,12 @@ export default function OtpServicesPage() {
                     {payingWithFeexPay ? (
                       <>
                         <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
-                        <span>Connexion FeexPay...</span>
+                        <span>Connexion Paiement Mobile...</span>
                       </>
                     ) : (
                       <>
                         <Zap className="w-3.5 h-3.5 fill-current text-slate-950" />
-                        <span>Payer par FeexPay ({Math.round((activeOrder.sellingPrice || activeOrder.totalAmount || 0.45) * 650).toLocaleString()} FCFA)</span>
+                        <span>Paiement Mobile ({Math.round((activeOrder.sellingPrice || activeOrder.totalAmount || 0.45) * 650).toLocaleString()} FCFA)</span>
                       </>
                     )}
                   </button>
@@ -828,10 +826,10 @@ export default function OtpServicesPage() {
                   <div className="flex items-center justify-between">
                     <span className="font-extrabold text-xs text-white flex items-center space-x-1.5">
                       <span className="w-2 h-2 rounded-full bg-purple-400 animate-pulse" />
-                      <span>Payer par Moneroo (Mobile Money Int., CB)</span>
+                      <span>Paiement Mobile & Carte</span>
                     </span>
                     <span className="text-[10px] font-bold text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20">
-                      Moneroo
+                      Multi-pays
                     </span>
                   </div>
                   <button
@@ -842,12 +840,12 @@ export default function OtpServicesPage() {
                     {payingWithMoneroo ? (
                       <>
                         <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
-                        <span>Connexion Moneroo...</span>
+                        <span>Connexion Paiement Mobile...</span>
                       </>
                     ) : (
                       <>
                         <ShieldCheck className="w-3.5 h-3.5 text-white" />
-                        <span>Payer par Moneroo ({Math.round((activeOrder.sellingPrice || activeOrder.totalAmount || 0.45) * 650).toLocaleString()} FCFA)</span>
+                        <span>Paiement Mobile & Carte ({Math.round((activeOrder.sellingPrice || activeOrder.totalAmount || 0.45) * 650).toLocaleString()} FCFA)</span>
                       </>
                     )}
                   </button>
@@ -905,14 +903,12 @@ export default function OtpServicesPage() {
                     </div>
                   </div>
 
-                  {activeOrder.paymentInstructions && (
-                    <div className="space-y-1.5 pt-1">
-                      <span className="text-xs font-extrabold text-slate-300">Autre Option : Instructions de Règlement Manuel</span>
-                      <div className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 text-xs text-slate-300 whitespace-pre-wrap font-sans leading-relaxed max-h-48 overflow-y-auto">
-                        {activeOrder.paymentInstructions}
-                      </div>
-                    </div>
-                  )}
+                  <div className="bg-amber-500/10 p-3.5 rounded-xl border border-amber-500/30 space-y-1 pt-2">
+                    <span className="text-xs font-black text-amber-400">Important : Lisez la description du service</span>
+                    <p className="text-[11px] text-amber-200/90 leading-relaxed">
+                      Veuillez lire attentivement la description du service avant de passer et de valider votre commande.
+                    </p>
+                  </div>
                 </>
               )}
             </div>

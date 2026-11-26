@@ -1279,7 +1279,7 @@ export default function StorefrontPage() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-purple-500 dark:bg-purple-400 animate-pulse" />
-                            <span className="font-extrabold text-xs text-slate-900 dark:text-white">Passerelle Moneroo</span>
+                            <span className="font-extrabold text-xs text-slate-900 dark:text-white">Paiement Mobile & Carte</span>
                           </div>
                           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-500/30">
                             Mobile Money & Carte
@@ -1294,29 +1294,28 @@ export default function StorefrontPage() {
                           {payingWithMoneroo ? (
                             <>
                               <RefreshCcw className="w-4 h-4 animate-spin" />
-                              <span>Connexion à Moneroo...</span>
+                              <span>Connexion Paiement Mobile...</span>
                             </>
                           ) : (
                             <>
                               <ShieldCheck className="w-4 h-4 text-white" />
-                              <span>Payer par Moneroo ({Math.round(createdTicketResult.totalAmount * 650).toLocaleString()} FCFA)</span>
+                              <span>Paiement Mobile & Carte ({Math.round(createdTicketResult.totalAmount * 650).toLocaleString()} FCFA)</span>
                             </>
                           )}
                         </button>
                       </div>
                     )}
 
-                    {/* Manual Payment Instructions Box */}
-                    {paymentMethods?.manual?.enabled && (
-                      <div className="bg-slate-50 dark:bg-[#070b14] p-4 rounded-2xl border border-slate-200 dark:border-white/[0.08] space-y-2 text-xs">
-                        <div className="flex justify-between items-center pb-2 border-b border-slate-200 dark:border-white/[0.06]">
-                          <span className="font-bold text-slate-700 dark:text-slate-300">Instructions de Paiement Manuel (${createdTicketResult.totalAmount.toFixed(2)})</span>
-                        </div>
-                        <pre className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-sans leading-relaxed text-[11px] bg-white dark:bg-[#0c1222] p-3 rounded-xl border border-slate-200 dark:border-white/[0.08]">
-                          {createdTicketResult.paymentInstructions}
-                        </pre>
+                    {/* Product description alert (replaces manual payment instructions) */}
+                    <div className="bg-amber-500/10 p-4 rounded-2xl border border-amber-500/30 space-y-1.5 text-xs">
+                      <div className="flex items-center gap-1.5 font-black text-amber-500 dark:text-amber-400">
+                        <AlertTriangle className="w-4 h-4 shrink-0" />
+                        <span>Important : Lisez la description du produit</span>
                       </div>
-                    )}
+                      <p className="text-amber-800 dark:text-amber-200/90 leading-relaxed text-[11px]">
+                        Veuillez lire attentivement la description du produit (conditions d&apos;utilisation, durée, compatibilité et mode de livraison) avant de passer et de valider votre commande.
+                      </p>
+                    </div>
 
                     <button
                       onClick={() => setSelectedProduct(null)}
@@ -1430,7 +1429,7 @@ export default function StorefrontPage() {
                         <div className="flex items-center justify-between">
                           <span className="font-extrabold text-xs text-slate-900 dark:text-white flex items-center space-x-1.5">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-                            <span>Payer par Mobile Money (FeexPay)</span>
+                            <span>Paiement Mobile</span>
                           </span>
                           <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                             Wave, MTN, Orange, Moov
@@ -1444,12 +1443,12 @@ export default function StorefrontPage() {
                           {payingWithFeexPay ? (
                             <>
                               <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
-                              <span>Connexion à FeexPay...</span>
+                              <span>Connexion Paiement Mobile...</span>
                             </>
                           ) : (
                             <>
                               <Zap className="w-3.5 h-3.5 fill-current text-slate-950" />
-                              <span>Payer par FeexPay ({Math.round(ticketLookupResult.totalAmount * 650).toLocaleString()} FCFA)</span>
+                              <span>Paiement Mobile ({Math.round(ticketLookupResult.totalAmount * 650).toLocaleString()} FCFA)</span>
                             </>
                           )}
                         </button>
@@ -1461,7 +1460,7 @@ export default function StorefrontPage() {
                         <div className="flex items-center justify-between">
                           <span className="font-extrabold text-xs text-slate-900 dark:text-white flex items-center space-x-1.5">
                             <span className="w-2 h-2 rounded-full bg-purple-500 dark:bg-purple-400 animate-pulse" />
-                            <span>Payer par Moneroo</span>
+                            <span>Paiement Mobile & Carte</span>
                           </span>
                         </div>
                         <button
@@ -1472,17 +1471,20 @@ export default function StorefrontPage() {
                           {payingWithMoneroo ? (
                             <RefreshCcw className="w-3.5 h-3.5 animate-spin" />
                           ) : (
-                            <span>Payer par Moneroo ({Math.round(ticketLookupResult.totalAmount * 650).toLocaleString()} FCFA)</span>
+                            <span>Paiement Mobile & Carte ({Math.round(ticketLookupResult.totalAmount * 650).toLocaleString()} FCFA)</span>
                           )}
                         </button>
                       </div>
                     )}
 
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Instructions de Paiement Manuel</span>
-                      <div className="bg-slate-50 dark:bg-[#070b14] p-3 rounded-xl border border-slate-200 dark:border-white/[0.08] text-[11px] text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-sans">
-                        {ticketLookupResult.paymentInstructions}
-                      </div>
+                    <div className="bg-amber-500/10 p-3.5 rounded-xl border border-amber-500/30 space-y-1">
+                      <span className="text-[11px] font-black text-amber-500 dark:text-amber-400 flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                        <span>Important : Lisez la description du produit</span>
+                      </span>
+                      <p className="text-[11px] text-amber-800 dark:text-amber-200/90 leading-relaxed">
+                        Veuillez lire attentivement la description du produit (conditions d&apos;utilisation, durée et compatibilité) avant de valider votre commande.
+                      </p>
                     </div>
                   </div>
                 ) : (
