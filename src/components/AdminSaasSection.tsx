@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Crown,
   ShieldCheck,
@@ -24,6 +24,8 @@ import {
   Wallet,
   KeyRound,
   Mail,
+  Search,
+  Filter,
 } from 'lucide-react';
 import { SAAS_AVAILABLE_FEATURES, SaasFeatureDefinition, calculateSaasPrices } from '@/lib/saasPricingHelper';
 import AdminResellerSupportSection from '@/components/AdminResellerSupportSection';
@@ -46,6 +48,57 @@ export default function AdminSaasSection() {
   const [simSupplierCost, setSimSupplierCost] = useState<number>(10);
   const [simPlatformPrice, setSimPlatformPrice] = useState<number>(20);
   const [simResellerRetailPrice, setSimResellerRetailPrice] = useState<number>(25);
+
+  // Resellers Filter & Sort State
+  const [resellerSearch, setResellerSearch] = useState<string>('');
+  const [resellerPlanFilter, setResellerPlanFilter] = useState<string>('ALL');
+  const [resellerStatusFilter, setResellerStatusFilter] = useState<'ALL' | 'ACTIVE' | 'SUSPENDED'>('ALL');
+  const [resellerEmailFilter, setResellerEmailFilter] = useState<'ALL' | 'VERIFIED' | 'UNVERIFIED'>('ALL');
+  const [resellerSortBy, setResellerSortBy] = useState<'DEFAULT' | 'TURNOVER_DESC' | 'WALLET_DESC' | 'ORDERS_DESC' | 'NAME_ASC'>('DEFAULT');
+
+  const filteredResellers = useMemo(() => {
+    const q = resellerSearch.trim().toLowerCase();
+    return resellers
+      .filter((r) => {
+        if (q) {
+          const matchText =
+            (r.name && r.name.toLowerCase().includes(q)) ||
+            (r.email && r.email.toLowerCase().includes(q)) ||
+            (r.storeName && r.storeName.toLowerCase().includes(q)) ||
+            (r.subdomain && r.subdomain.toLowerCase().includes(q)) ||
+            (r.customDomain && r.customDomain.toLowerCase().includes(q));
+          if (!matchText) return false;
+        }
+        if (resellerPlanFilter !== 'ALL' && r.planId !== resellerPlanFilter) return false;
+        if (resellerStatusFilter === 'ACTIVE' && !r.isActive) return false;
+        if (resellerStatusFilter === 'SUSPENDED' && r.isActive) return false;
+        if (resellerEmailFilter === 'VERIFIED' && !r.emailVerified) return false;
+        if (resellerEmailFilter === 'UNVERIFIED' && r.emailVerified) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        if (resellerSortBy === 'TURNOVER_DESC') return (b.totalTurnover || 0) - (a.totalTurnover || 0);
+        if (resellerSortBy === 'WALLET_DESC') return (b.walletBalance || 0) - (a.walletBalance || 0);
+        if (resellerSortBy === 'ORDERS_DESC') return (b.ordersCount || 0) - (a.ordersCount || 0);
+        if (resellerSortBy === 'NAME_ASC') return (a.name || '').localeCompare(b.name || '');
+        return 0;
+      });
+  }, [resellers, resellerSearch, resellerPlanFilter, resellerStatusFilter, resellerEmailFilter, resellerSortBy]);
+
+  const hasActiveResellerFilters =
+    resellerSearch.trim() !== '' ||
+    resellerPlanFilter !== 'ALL' ||
+    resellerStatusFilter !== 'ALL' ||
+    resellerEmailFilter !== 'ALL' ||
+    resellerSortBy !== 'DEFAULT';
+
+  const resetResellerFilters = () => {
+    setResellerSearch('');
+    setResellerPlanFilter('ALL');
+    setResellerStatusFilter('ALL');
+    setResellerEmailFilter('ALL');
+    setResellerSortBy('DEFAULT');
+  };
 
   // Fetch Plans, Resellers, and Payout Stats
   const fetchData = async () => {
@@ -479,20 +532,102 @@ export default function AdminSaasSection() {
       {/* SUB-TAB 2: RESELLERS LIST */}
       {subTab === 'resellers' && (
         <div className="space-y-4 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-black text-white uppercase tracking-wider">
-                Revendeurs inscrits ({resellers.length})
+                Revendeurs inscrits ({filteredResellers.length} / {resellers.length})
               </h3>
               <p className="text-xs text-slate-400">
                 Gérez les comptes des revendeurs, ajustez leur offre manuellement ou visitez leur boutique.
               </p>
             </div>
+            {hasActiveResellerFilters && (
+              <button
+                type="button"
+                onClick={resetResellerFilters}
+                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto transition-all"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Réinitialiser les filtres</span>
+              </button>
+            )}
           </div>
+
+          {/* Filter & Search Toolbar */}
+          {resellers.length > 0 && (
+            <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div className="relative sm:col-span-2 lg:col-span-1">
+                <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={resellerSearch}
+                  onChange={(e) => setResellerSearch(e.target.value)}
+                  placeholder="Nom, e-mail, domaine..."
+                  className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <select
+                value={resellerPlanFilter}
+                onChange={(e) => setResellerPlanFilter(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              >
+                <option value="ALL">Toutes les offres</option>
+                {sortedPlans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    Offre : {p.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={resellerStatusFilter}
+                onChange={(e) => setResellerStatusFilter(e.target.value as any)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              >
+                <option value="ALL">Tous les statuts</option>
+                <option value="ACTIVE">Actifs uniquement</option>
+                <option value="SUSPENDED">Suspendus uniquement</option>
+              </select>
+
+              <select
+                value={resellerEmailFilter}
+                onChange={(e) => setResellerEmailFilter(e.target.value as any)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              >
+                <option value="ALL">E-mail : Tous</option>
+                <option value="VERIFIED">E-mail vérifié</option>
+                <option value="UNVERIFIED">E-mail non vérifié</option>
+              </select>
+
+              <select
+                value={resellerSortBy}
+                onChange={(e) => setResellerSortBy(e.target.value as any)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+              >
+                <option value="DEFAULT">Tri : Par défaut</option>
+                <option value="TURNOVER_DESC">Chiffre d&apos;affaires ↓</option>
+                <option value="WALLET_DESC">Solde revendeur ↓</option>
+                <option value="ORDERS_DESC">Commandes ↓</option>
+                <option value="NAME_ASC">Nom (A → Z)</option>
+              </select>
+            </div>
+          )}
 
           {resellers.length === 0 ? (
             <div className="py-12 text-center text-slate-400 text-xs bg-slate-900/40 border border-slate-800 rounded-2xl">
               Aucun revendeur n'est encore inscrit.
+            </div>
+          ) : filteredResellers.length === 0 ? (
+            <div className="py-12 text-center text-slate-400 text-xs bg-slate-900/40 border border-slate-800 rounded-2xl space-y-3">
+              <p>Aucun revendeur ne correspond à vos critères de recherche.</p>
+              <button
+                type="button"
+                onClick={resetResellerFilters}
+                className="px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30 font-bold text-xs transition-all"
+              >
+                Effacer les filtres
+              </button>
             </div>
           ) : (
             <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
@@ -511,7 +646,7 @@ export default function AdminSaasSection() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60">
-                    {resellers.map((r) => (
+                    {filteredResellers.map((r) => (
                       <tr key={r.id} className="hover:bg-slate-800/30 transition-colors">
                         <td className="py-3 px-4">
                           <div className="font-bold text-white">{r.name}</div>
