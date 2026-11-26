@@ -1,0 +1,546 @@
+'use client';
+
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Mail,
+  Send,
+  Sparkles,
+  Users,
+  CheckCircle2,
+  AlertTriangle,
+  RefreshCw,
+  Eye,
+  Wand2,
+  Rocket,
+} from 'lucide-react';
+
+type AudienceType = 'all_contacts' | 'customers' | 'resellers' | 'active_resellers' | 'custom';
+type CampaignPreset = 'promo_catalog' | 'reseller_recruit' | 'otp_service' | 'vip_exclusives';
+
+const PRESET_TEMPLATES: Record<
+  CampaignPreset,
+  Array<{ subject: string; body: string; ctaText: string; ctaUrl: string }>
+> = {
+  promo_catalog: [
+    {
+      subject: '🔥 {{name}}, accédez à tous vos abonnements & outils IA à prix imbattables !',
+      body: `Bonjour {{name}},
+
+Bonne nouvelle ! De nouvelles offres et licences digitales sont désormais disponibles en livraison automatique 24h/24 et 7j/7 sur Abonnements Pro.
+
+Ce que vous obtenez immédiatement :
+✅ Abonnements Streaming, Outils IA & Logiciels Pro à tarifs réduits
+⚡ Activation et livraison automatique en moins de 2 minutes
+📱 Paiement simple et sécurisé par Paiement Mobile (Wave, Orange, MTN, Moov) ou Carte
+🛡️ Garantie et support réactif inclus
+
+Ne payez plus jamais le prix fort pour vos services digitaux.`,
+      ctaText: '🚀 Découvrir le catalogue maintenant',
+      ctaUrl: 'https://abonnementspro.com',
+    },
+    {
+      subject: '⚡ Offre Flash : Vos abonnements livrés en 2 minutes sur Abonnements Pro',
+      body: `Bonjour {{name}},
+
+Vous cherchez des abonnements fiables, sans coupure et livrés instantanément ?
+
+Sur Abonnements Pro, commandez en 30 secondes, réglez facilement via Paiement Mobile et recevez vos accès directement dans votre espace.
+
+Des centaines de clients nous font déjà confiance chaque jour. Profitez des stocks disponibles dès maintenant !`,
+      ctaText: '🛒 Voir les offres disponibles',
+      ctaUrl: 'https://abonnementspro.com',
+    },
+  ],
+  reseller_recruit: [
+    {
+      subject: '💼 {{name}}, lancez votre propre boutique digitale en 2 minutes (sans stock) !',
+      body: `Bonjour {{name}},
+
+Et si vous lanciez dès aujourd'hui votre propre business de vente d'abonnements digitaux et de numéros virtuels OTP ?
+
+Avec Abonnements Pro SaaS :
+🌐 Vous obtenez votre propre boutique en marque blanche (sous-domaine ou domaine personnalisé)
+📦 Des centaines de produits déjà prêts et synchronisés (zéro stock à acheter d'avance)
+💰 Vous fixez vos propres marges et encaissez directement par Paiement Mobile
+🔔 Alertes automatiques sur Telegram & E-mail à chaque commande
+
+Créez votre boutique en quelques clics et commencez à encaisser dès cette semaine.`,
+      ctaText: '✨ Créer ma boutique Revendeur',
+      ctaUrl: 'https://abonnementspro.com/reseller/register',
+    },
+  ],
+  otp_service: [
+    {
+      subject: '📲 Besoin d’un numéro virtuel OTP ? Recevez vos SMS en direct 24/7 !',
+      body: `Bonjour {{name}},
+
+Activez vos comptes WhatsApp, Telegram, Google, réseaux sociaux ou outils IA en toute confidentialité grâce à notre service de numéros virtuels OTP multi-pays.
+
+🇺🇸 États-Unis, 🇫🇷 France, 🇬🇧 Royaume-Uni et plus de 10 pays disponibles :
+⚡ Attribution rapide du numéro
+💬 Réception du code SMS en temps réel sur votre écran
+💳 Règlement instantané par Paiement Mobile
+
+Testez le service OTP dès maintenant !`,
+      ctaText: '📲 Obtenir un numéro virtuel OTP',
+      ctaUrl: 'https://abonnementspro.com/otp',
+    },
+  ],
+  vip_exclusives: [
+    {
+      subject: '👑 {{name}}, découvrez nos Offres Exclusives VIP (accès privés & méthodes)',
+      body: `Bonjour {{name}},
+
+Une sélection privée d'offres exclusives VIP vient d'être mise à jour sur Abonnements Pro.
+
+Des outils premium, accès privilégiés et formules avancées avec garantie incluse, disponibles en quantité limitée.
+
+Consultez la vitrine VIP avant épuisement des accès !`,
+      ctaText: '👑 Accéder aux Offres VIP',
+      ctaUrl: 'https://abonnementspro.com/exclusifs',
+    },
+  ],
+};
+
+export default function AdminEmailCampaignSection() {
+  const [loading, setLoading] = useState(true);
+  const [smtpConfigured, setSmtpConfigured] = useState(false);
+  const [smtpHost, setSmtpHost] = useState<string | null>(null);
+  const [smtpFrom, setSmtpFrom] = useState<string | null>(null);
+  const [counts, setCounts] = useState({
+    customers: 0,
+    resellers: 0,
+    activeResellers: 0,
+    allContacts: 0,
+  });
+
+  // Campaign form state
+  const [audience, setAudience] = useState<AudienceType>('all_contacts');
+  const [customEmails, setCustomEmails] = useState<string>('');
+  const [preset, setPreset] = useState<CampaignPreset>('promo_catalog');
+  const [variantIdx, setVariantIdx] = useState<number>(0);
+
+  const [subject, setSubject] = useState<string>(PRESET_TEMPLATES.promo_catalog[0].subject);
+  const [bodyText, setBodyText] = useState<string>(PRESET_TEMPLATES.promo_catalog[0].body);
+  const [ctaText, setCtaText] = useState<string>(PRESET_TEMPLATES.promo_catalog[0].ctaText);
+  const [ctaUrl, setCtaUrl] = useState<string>(PRESET_TEMPLATES.promo_catalog[0].ctaUrl);
+
+  const [testEmail, setTestEmail] = useState<string>('');
+  const [sendingTest, setSendingTest] = useState(false);
+  const [launching, setLaunching] = useState(false);
+  const [resultMsg, setResultMsg] = useState<{ success: boolean; text: string; details?: string[] } | null>(null);
+
+  const fetchCampaignInfo = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/email-campaign');
+      const data = await res.json();
+      if (data.success) {
+        setSmtpConfigured(Boolean(data.smtpConfigured));
+        setSmtpHost(data.smtpHost || null);
+        setSmtpFrom(data.smtpFrom || null);
+        if (data.counts) setCounts(data.counts);
+        if (!testEmail && data.smtpFrom) {
+          const match = String(data.smtpFrom).match(/<([^>]+)>/);
+          setTestEmail(match ? match[1] : String(data.smtpFrom));
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchCampaignInfo();
+  }, []);
+
+  const extraEmailsCount = useMemo(() => {
+    if (!customEmails.trim()) return 0;
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const set = new Set(
+      customEmails
+        .split(/[\s,;]+/)
+        .map((t) => t.trim().toLowerCase())
+        .filter((t) => regex.test(t))
+    );
+    return set.size;
+  }, [customEmails]);
+
+  const estimatedTotal = useMemo(() => {
+    if (audience === 'custom') return extraEmailsCount;
+    const base =
+      audience === 'customers'
+        ? counts.customers
+        : audience === 'resellers'
+          ? counts.resellers
+          : audience === 'active_resellers'
+            ? counts.activeResellers
+            : counts.allContacts;
+    return base + extraEmailsCount;
+  }, [audience, counts, extraEmailsCount]);
+
+  const handleAutoCompose = (selectedPreset: CampaignPreset = preset, nextVariant?: number) => {
+    const list = PRESET_TEMPLATES[selectedPreset];
+    const idx = nextVariant !== undefined ? nextVariant % list.length : variantIdx % list.length;
+    const tpl = list[idx];
+    setPreset(selectedPreset);
+    setSubject(tpl.subject);
+    setBodyText(tpl.body);
+    setCtaText(tpl.ctaText);
+    setCtaUrl(tpl.ctaUrl);
+  };
+
+  const handleSendCampaign = async (mode: 'test' | 'send') => {
+    if (mode === 'test') setSendingTest(true);
+    else setLaunching(true);
+    setResultMsg(null);
+
+    try {
+      const res = await fetch('/api/admin/email-campaign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode,
+          audience,
+          customEmails,
+          subject,
+          bodyText,
+          ctaText,
+          ctaUrl,
+          testEmail,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Erreur lors de l\'envoi de la campagne');
+      }
+      setResultMsg({
+        success: true,
+        text: data.message,
+        details: data.errors?.length ? data.errors : undefined,
+      });
+    } catch (err: any) {
+      setResultMsg({
+        success: false,
+        text: err.message || 'Échec de l\'envoi',
+      });
+    } finally {
+      setSendingTest(false);
+      setLaunching(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="py-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2">
+        <RefreshCw className="w-4 h-4 animate-spin text-sky-400" />
+        <span>Chargement des audiences et de la connexion Brevo...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-200">
+      {/* Header + Brevo Status */}
+      <div className="p-6 rounded-3xl bg-gradient-to-r from-sky-950/50 via-slate-900 to-indigo-950/50 border border-sky-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-sky-500/15 text-sky-400 border border-sky-500/30 mb-2">
+            <Mail className="w-3.5 h-3.5" />
+            <span>Campagnes E-mail Automatisées (Brevo)</span>
+          </div>
+          <h3 className="text-lg font-black text-white">
+            Rédaction Automatique &amp; Envoi de Campagnes E-mail
+          </h3>
+          <p className="text-xs text-slate-400 mt-1 max-w-2xl">
+            Sélectionnez vos clients ou prospects déjà présents sur la plateforme, générez automatiquement l&apos;e-mail promotionnel et lancez la campagne via votre relais Brevo.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {smtpConfigured ? (
+            <div className="px-3.5 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <div>
+                <div>Relais actif ({smtpHost || 'Brevo'})</div>
+                {smtpFrom && <div className="text-[10px] text-emerald-400/80 font-mono">{smtpFrom}</div>}
+              </div>
+            </div>
+          ) : (
+            <div className="px-3.5 py-2 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <span>SMTP Brevo non configuré (allez dans l&apos;onglet SMTP)</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Feedback Banner */}
+      {resultMsg && (
+        <div
+          className={`p-4 rounded-2xl border flex items-start gap-3 text-xs font-semibold ${
+            resultMsg.success
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+          }`}
+        >
+          {resultMsg.success ? (
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+          ) : (
+            <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+          )}
+          <div className="space-y-1">
+            <div>{resultMsg.text}</div>
+            {resultMsg.details && resultMsg.details.length > 0 && (
+              <ul className="text-[11px] opacity-80 list-disc pl-4 font-mono">
+                {resultMsg.details.map((d, idx) => (
+                  <li key={idx}>{d}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* STEP 1: AUDIENCE SELECTION */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-slate-900/80 border border-slate-800 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <h4 className="text-xs font-black uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <Users className="w-4 h-4 text-sky-400" />
+            <span>1. Audience &amp; Destinataires</span>
+          </h4>
+          <span className="px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 text-xs font-mono font-bold">
+            Total estimé : {estimatedTotal} destinataire(s)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          {(
+            [
+              { id: 'all_contacts', label: 'Tous les contacts', count: counts.allContacts },
+              { id: 'customers', label: 'Clients (Commandes/OTP)', count: counts.customers },
+              { id: 'resellers', label: 'Tous les revendeurs', count: counts.resellers },
+              { id: 'active_resellers', label: 'Revendeurs actifs', count: counts.activeResellers },
+              { id: 'custom', label: 'Liste perso uniquement', count: extraEmailsCount },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setAudience(item.id)}
+              className={`p-3 rounded-2xl border text-left transition-all ${
+                audience === item.id
+                  ? 'bg-sky-500/15 border-sky-500/50 text-white shadow-md'
+                  : 'bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
+              }`}
+            >
+              <div className="text-xs font-bold">{item.label}</div>
+              <div className="text-lg font-black font-mono text-sky-400 mt-0.5">{item.count}</div>
+            </button>
+          ))}
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-[11px] font-bold text-slate-300">
+            Ajouter / Coller des e-mails de prospects supplémentaires (optionnel — séparés par virgule, espace ou retour à la ligne) :
+          </label>
+          <textarea
+            rows={3}
+            value={customEmails}
+            onChange={(e) => setCustomEmails(e.target.value)}
+            placeholder="Ex: client1@gmail.com, prospect2@yahoo.fr..."
+            className="w-full p-3 bg-slate-950 border border-slate-800 rounded-2xl text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-sky-500"
+          />
+          {extraEmailsCount > 0 && (
+            <p className="text-[11px] text-emerald-400 font-bold">
+              ✓ {extraEmailsCount} adresse(s) e-mail valide(s) détectée(s) dans votre liste collée.
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* STEP 2: AUTO COMPOSER + LIVE PREVIEW */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* LEFT: EDITOR & AUTO GENERATOR */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-slate-900/80 border border-slate-800 space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h4 className="text-sm font-black text-white flex items-center gap-2">
+              <Wand2 className="w-4 h-4 text-purple-400" />
+              <span>2. Rédaction Automatique de l&apos;E-mail</span>
+            </h4>
+            <button
+              type="button"
+              onClick={() => {
+                const next = variantIdx + 1;
+                setVariantIdx(next);
+                handleAutoCompose(preset, next);
+              }}
+              className="px-3 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/40 text-xs font-bold flex items-center gap-1.5 transition-all"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Rédiger / Varier automatiquement</span>
+            </button>
+          </div>
+
+          {/* Preset pills */}
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: 'promo_catalog', label: '🔥 Promo Catalogue' },
+                { id: 'reseller_recruit', label: '💼 Recruter Revendeurs' },
+                { id: 'otp_service', label: '📲 Service OTP SMS' },
+                { id: 'vip_exclusives', label: '👑 Offres VIP' },
+              ] as const
+            ).map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleAutoCompose(p.id, 0)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  preset === p.id
+                    ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                    : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-3">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                Objet de l&apos;e-mail * <span className="text-slate-500">(Variable dispo : {'{{name}}'})</span>
+              </label>
+              <input
+                type="text"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white font-semibold focus:outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                Contenu du message *
+              </label>
+              <textarea
+                rows={10}
+                value={bodyText}
+                onChange={(e) => setBodyText(e.target.value)}
+                className="w-full p-3.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                  Texte du bouton CTA
+                </label>
+                <input
+                  type="text"
+                  value={ctaText}
+                  onChange={(e) => setCtaText(e.target.value)}
+                  placeholder="Ex: Découvrir les offres"
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-400 mb-1">
+                  Lien du bouton CTA
+                </label>
+                <input
+                  type="url"
+                  value={ctaUrl}
+                  onChange={(e) => setCtaUrl(e.target.value)}
+                  placeholder="https://abonnementspro.com"
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs font-mono text-sky-400 focus:outline-none focus:border-sky-500"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT: LIVE PREVIEW & LAUNCH CONTROLS */}
+        <div className="p-5 sm:p-6 rounded-3xl bg-slate-900/80 border border-slate-800 space-y-4 flex flex-col justify-between">
+          <div className="space-y-3">
+            <h4 className="text-sm font-black text-white flex items-center gap-2">
+              <Eye className="w-4 h-4 text-emerald-400" />
+              <span>3. Aperçu en direct &amp; Lancement</span>
+            </h4>
+
+            {/* Simulated Email Inbox Card */}
+            <div className="p-5 rounded-2xl bg-[#0b0f19] border border-slate-800 space-y-4">
+              <div className="border-b border-slate-800 pb-3 space-y-1">
+                <div className="text-[10px] text-slate-500 uppercase font-bold">Objet :</div>
+                <div className="text-xs font-bold text-white">
+                  {subject.replace(/\{\{name\}\}/gi, 'Client')}
+                </div>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-[#111827] border border-slate-800 space-y-4">
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold uppercase">
+                  Abonnements Pro
+                </span>
+                <div className="text-xs text-slate-300 whitespace-pre-line leading-relaxed">
+                  {bodyText
+                    .replace(/\{\{name\}\}/gi, 'Client')
+                    .replace(/\{\{store_url\}\}/gi, ctaUrl || 'https://abonnementspro.com')}
+                </div>
+                {ctaText.trim() && (
+                  <div className="pt-2 text-center">
+                    <span className="inline-block px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-xs font-black">
+                      {ctaText}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Test & Launch Controls */}
+          <div className="space-y-3 pt-2 border-t border-slate-800">
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="email"
+                value={testEmail}
+                onChange={(e) => setTestEmail(e.target.value)}
+                placeholder="Votre e-mail pour test..."
+                className="flex-1 px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-sky-500"
+              />
+              <button
+                type="button"
+                onClick={() => handleSendCampaign('test')}
+                disabled={sendingTest || launching || !smtpConfigured}
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-700 disabled:opacity-50 transition-all shrink-0"
+              >
+                {sendingTest ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5 text-sky-400" />}
+                <span>Envoyer un test</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleSendCampaign('send')}
+              disabled={launching || sendingTest || !smtpConfigured || estimatedTotal === 0}
+              className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-sky-600 hover:from-emerald-400 hover:to-sky-500 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-xl shadow-emerald-500/20 disabled:opacity-50 transition-all"
+            >
+              {launching ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>Envoi automatique en cours via Brevo...</span>
+                </>
+              ) : (
+                <>
+                  <Rocket className="w-4 h-4" />
+                  <span>Lancer la Campagne Automatique ({estimatedTotal} destinataires)</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

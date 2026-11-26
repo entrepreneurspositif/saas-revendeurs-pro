@@ -31,6 +31,7 @@ import { SAAS_AVAILABLE_FEATURES, SaasFeatureDefinition, calculateSaasPrices } f
 import AdminResellerSupportSection from '@/components/AdminResellerSupportSection';
 import AdminPayoutsSection from '@/components/AdminPayoutsSection';
 import AdminSmtpSection from '@/components/AdminSmtpSection';
+import AdminEmailCampaignSection from '@/components/AdminEmailCampaignSection';
 
 export default function AdminSaasSection() {
   const [loading, setLoading] = useState<boolean>(true);
@@ -42,7 +43,7 @@ export default function AdminSaasSection() {
   const [saveErrorMsg, setSaveErrorMsg] = useState<string | null>(null);
 
   // Active sub-tab
-  const [subTab, setSubTab] = useState<'matrix' | 'resellers' | 'payouts' | 'simulation' | 'support' | 'smtp'>('matrix');
+  const [subTab, setSubTab] = useState<'matrix' | 'resellers' | 'payouts' | 'simulation' | 'support' | 'smtp' | 'campaigns'>('matrix');
 
   // Simulation Calculator State
   const [simSupplierCost, setSimSupplierCost] = useState<number>(10);
@@ -270,7 +271,7 @@ export default function AdminSaasSection() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="bg-slate-900 border border-slate-800 p-1 rounded-xl flex items-center">
+          <div className="bg-slate-900 border border-slate-800 p-1 rounded-xl flex flex-wrap items-center gap-1">
             <button
               onClick={() => setSubTab('matrix')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -338,6 +339,17 @@ export default function AdminSaasSection() {
             >
               <Mail className="w-3.5 h-3.5 text-sky-400" />
               <span>Email & SMTP</span>
+            </button>
+            <button
+              onClick={() => setSubTab('campaigns')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
+                subTab === 'campaigns'
+                  ? 'bg-gradient-to-r from-emerald-500 to-sky-500 text-slate-950 shadow-md font-black'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Campagnes E-mail</span>
             </button>
           </div>
 
@@ -900,6 +912,13 @@ export default function AdminSaasSection() {
       {subTab === 'smtp' && (
         <div className="animate-in fade-in duration-200">
           <AdminSmtpSection />
+        </div>
+      )}
+
+      {/* SUB-TAB 7: AUTOMATED BREVO EMAIL CAMPAIGNS */}
+      {subTab === 'campaigns' && (
+        <div className="animate-in fade-in duration-200">
+          <AdminEmailCampaignSection />
         </div>
       )}
     </div>
