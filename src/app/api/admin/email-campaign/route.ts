@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
-import { getSmtpConfig } from '@/lib/mail';
+import { getSmtpConfig, dispatchEmail } from '@/lib/mail';
 
 export const dynamic = 'force-dynamic';
 
@@ -222,27 +221,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const transporter = nodemailer.createTransport({
-      pool: true,
-      maxConnections: 3,
-      host: config.host,
-      port: config.port,
-      secure: config.secure,
-      auth: {
-        user: config.user,
-        pass: config.pass,
-      },
-    });
-
-    const fromHeader = config.from.includes('<')
-      ? config.from
-      : `"Abonnements Pro" <${config.from}>`;
-
     let sentCount = 0;
     let failedCount = 0;
     const errors: string[] = [];
 
-    // Send in controlled batches of 5 to respect Brevo SMTP limits smoothly
+    // Send in controlled batches of 5 (uses Brevo HTTP API v3 when brevoApiKey is set, or SMTP fallback)
     const BATCH_SIZE = 5;
     for (let i = 0; i < targets.length; i += BATCH_SIZE) {
       const batch = targets.slice(i, i + BATCH_SIZE);
@@ -264,12 +247,13 @@ export async function POST(req: NextRequest) {
           const text = `${personalizedBody}\n\n${ctaText ? `${ctaText} : ${ctaUrl || 'https://abonnementspro.com'}` : ''}`.trim();
 
           try {
-            await transporter.sendMail({
-              from: fromHeader,
+            await dispatchEmail({
+              config,
               to: recipient.email,
               subject: personalizedSubject,
               html,
               text,
+              defaultSenderName: 'Abonnements Pro',
             });
             sentCount++;
           } catch (err: any) {
@@ -281,8 +265,6 @@ export async function POST(req: NextRequest) {
         })
       );
     }
-
-    transporter.close();
 
     return NextResponse.json({
       success: sentCount > 0,

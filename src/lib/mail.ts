@@ -8,6 +8,7 @@ export interface SmtpConfig {
   user: string;
   pass: string;
   from: string;
+  brevoApiKey?: string;
 }
 
 export async function getSmtpConfig(): Promise<SmtpConfig | null> {
@@ -22,6 +23,7 @@ export async function getSmtpConfig(): Promise<SmtpConfig | null> {
             'smtp_pass',
             'smtp_from',
             'smtp_secure',
+            'brevo_api_key',
           ],
         },
       },
@@ -37,17 +39,98 @@ export async function getSmtpConfig(): Promise<SmtpConfig | null> {
     const user = map['smtp_user'] || process.env.SMTP_USER || '';
     const pass = map['smtp_pass'] || process.env.SMTP_PASS || '';
     const secure = (map['smtp_secure'] || process.env.SMTP_SECURE) === 'true' || port === 465;
-    const from = map['smtp_from'] || process.env.SMTP_FROM || user || 'noreply@abonnementspro.com';
+    const from = map['smtp_from'] || process.env.SMTP_FROM || user || 'info@abonnementspro.com';
+    const brevoApiKey = map['brevo_api_key'] || process.env.BREVO_API_KEY || '';
 
-    if (!host || !user || !pass) {
+    if (!brevoApiKey && (!host || !user || !pass)) {
       return null;
     }
 
-    return { host, port, secure, user, pass, from };
+    return { host, port, secure, user, pass, from, brevoApiKey };
   } catch (err) {
     console.error('Error fetching SMTP config:', err);
     return null;
   }
+}
+
+function parseSender(fromRaw: string, defaultName: string): { name: string; email: string } {
+  const match = fromRaw.match(/^(?:"?([^"<]+)"?\s*)?<([^>]+)>$/);
+  if (match) {
+    return {
+      name: (match[1] || defaultName).trim(),
+      email: match[2].trim(),
+    };
+  }
+  return {
+    name: defaultName,
+    email: fromRaw.trim(),
+  };
+}
+
+/**
+ * Send an email via Brevo HTTP API v3 (HTTPS port 443 - works on Railway)
+ * when brevoApiKey is configured, or fallback to SMTP via nodemailer.
+ */
+export async function dispatchEmail({
+  config,
+  to,
+  subject,
+  html,
+  text,
+  defaultSenderName = 'Abonnements Pro',
+}: {
+  config: SmtpConfig;
+  to: string;
+  subject: string;
+  html: string;
+  text?: string;
+  defaultSenderName?: string;
+}): Promise<void> {
+  if (config.brevoApiKey) {
+    const sender = parseSender(config.from, defaultSenderName);
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        'api-key': config.brevoApiKey,
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: to }],
+        subject,
+        htmlContent: html,
+        ...(text ? { textContent: text } : {}),
+      }),
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.message || `Erreur Brevo HTTP ${res.status}`);
+    }
+    return;
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: config.host,
+    port: config.port,
+    secure: config.secure,
+    auth: {
+      user: config.user,
+      pass: config.pass,
+    },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
+  });
+
+  await transporter.sendMail({
+    from: config.from.includes('<') ? config.from : `"${defaultSenderName}" <${config.from}>`,
+    to,
+    subject,
+    html,
+    ...(text ? { text } : {}),
+  });
 }
 
 export async function sendPasswordResetEmail({
@@ -67,16 +150,6 @@ export async function sendPasswordResetEmail({
       console.warn('SMTP is not configured. Reset email not sent to:', to);
       return { success: false, notConfigured: true, error: 'SMTP non configuré' };
     }
-
-    const transporter = nodemailer.createTransport({
-      host: config.host,
-      port: config.port,
-      secure: config.secure,
-      auth: {
-        user: config.user,
-        pass: config.pass,
-      },
-    });
 
     const htmlContent = `
 <!DOCTYPE html>
@@ -129,12 +202,13 @@ export async function sendPasswordResetEmail({
 </html>
     `.trim();
 
-    await transporter.sendMail({
-      from: config.from.includes('<') ? config.from : `"Plateforme Revendeurs" <${config.from}>`,
+    await dispatchEmail({
+      config,
       to,
       subject: `🔐 Votre Code de Récupération : ${code} - Plateforme Revendeur`,
       html: htmlContent,
       text: `Bonjour ${name},\n\nVotre code de réinitialisation de mot de passe est : ${code}\nCe code est valable 15 minutes.\n\nLien de réinitialisation : ${resetUrl || 'Espace connexion revendeur'}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message.`,
+      defaultSenderName: 'Plateforme Revendeurs',
     });
 
     return { success: true };
@@ -161,16 +235,6 @@ export async function sendEmailVerificationEmail({
       console.warn('SMTP is not configured. Verification email not sent to:', to);
       return { success: false, notConfigured: true, error: 'SMTP non configuré' };
     }
-
-    const transporter = nodemailer.createTransport({
-      host: config.host,
-      port: config.port,
-      secure: config.secure,
-      auth: {
-        user: config.user,
-        pass: config.pass,
-      },
-    });
 
     const htmlContent = `
 <!DOCTYPE html>
@@ -223,12 +287,13 @@ export async function sendEmailVerificationEmail({
 </html>
     `.trim();
 
-    await transporter.sendMail({
-      from: config.from.includes('<') ? config.from : `"Abonnements Pro" <${config.from}>`,
+    await dispatchEmail({
+      config,
       to,
       subject: `✉️ Confirmez votre adresse e-mail : ${code} - Abonnements Pro`,
       html: htmlContent,
       text: `Bonjour ${name},\n\nVotre code de vérification d'email est : ${code}\nCe code est valable 24h.\n\nLien de validation : ${verifyUrl || 'Espace revendeur'}\n\nCordialement,\nL'équipe Abonnements Pro`,
+      defaultSenderName: 'Abonnements Pro',
     });
 
     return { success: true };
@@ -262,16 +327,6 @@ export async function sendResellerOrderNotificationEmail({
     if (!config) {
       return { success: false, notConfigured: true, error: 'SMTP non configuré' };
     }
-
-    const transporter = nodemailer.createTransport({
-      host: config.host,
-      port: config.port,
-      secure: config.secure,
-      auth: {
-        user: config.user,
-        pass: config.pass,
-      },
-    });
 
     const htmlContent = `
 <!DOCTYPE html>
@@ -328,12 +383,13 @@ export async function sendResellerOrderNotificationEmail({
 </html>
     `.trim();
 
-    await transporter.sendMail({
-      from: config.from.includes('<') ? config.from : `"${storeName || 'Abonnements Pro'}" <${config.from}>`,
+    await dispatchEmail({
+      config,
       to,
       subject: `🎉 Nouvelle Commande sur ${storeName} ! - ${productName} (${amount})`,
       html: htmlContent,
       text: `Félicitations ${name} !\n\nUne nouvelle vente vient d'avoir lieu sur votre boutique ${storeName} :\n- Produit : ${productName}\n- Montant : ${amount}\n- Client : ${customerName || 'Client'} (${customerEmail || 'N/A'})\n\nVotre cockpit revendeur est à jour !`,
+      defaultSenderName: storeName || 'Abonnements Pro',
     });
 
     return { success: true };

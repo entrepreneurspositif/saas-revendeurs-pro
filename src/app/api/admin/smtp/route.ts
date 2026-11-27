@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import nodemailer from 'nodemailer';
-import { getSmtpConfig } from '@/lib/mail';
+import { getSmtpConfig, dispatchEmail } from '@/lib/mail';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +16,7 @@ export async function GET() {
             'smtp_pass',
             'smtp_from',
             'smtp_secure',
+            'brevo_api_key',
           ],
         },
       },
@@ -27,6 +27,8 @@ export async function GET() {
       return acc;
     }, {} as Record<string, string>);
 
+    const hasBrevoKey = Boolean(map['brevo_api_key'] || process.env.BREVO_API_KEY);
+
     return NextResponse.json({
       success: true,
       config: {
@@ -36,7 +38,9 @@ export async function GET() {
         pass: map['smtp_pass'] ? '••••••••' : '',
         from: map['smtp_from'] || process.env.SMTP_FROM || '',
         secure: map['smtp_secure'] === 'true',
-        isConfigured: Boolean(map['smtp_host'] && map['smtp_user'] && map['smtp_pass']),
+        brevoApiKey: map['brevo_api_key'] ? '••••••••' : '',
+        hasBrevoApiKey: hasBrevoKey,
+        isConfigured: hasBrevoKey || Boolean(map['smtp_host'] && map['smtp_user'] && map['smtp_pass']),
       },
     });
   } catch (error: any) {
@@ -47,52 +51,44 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { action, host, port, user, pass, from, secure, testEmail } = body;
+    const { action, host, port, user, pass, from, secure, brevoApiKey, testEmail } = body;
 
     // Handle Test Email
     if (action === 'test') {
       const config = await getSmtpConfig();
       if (!config) {
         return NextResponse.json(
-          { success: false, message: 'Veuillez d\'abord enregistrer la configuration SMTP avant de tester.' },
+          { success: false, message: 'Veuillez d\'abord enregistrer la configuration SMTP ou Brevo API avant de tester.' },
           { status: 400 }
         );
       }
 
-      const targetEmail = testEmail || config.user;
-      const transporter = nodemailer.createTransport({
-        host: config.host,
-        port: config.port,
-        secure: config.secure,
-        auth: {
-          user: config.user,
-          pass: config.pass,
-        },
-      });
+      const targetEmail = testEmail || config.user || config.from;
 
-      await transporter.sendMail({
-        from: `"${config.from.includes('<') ? '' : 'Plateforme Revendeurs'} " <${config.from}>`,
+      await dispatchEmail({
+        config,
         to: targetEmail,
-        subject: '✅ Test SMTP Réussi - Plateforme Revendeurs',
-        text: 'Félicitations ! Votre serveur SMTP fonctionne parfaitement. Les e-mails de récupération de mot de passe et notifications seront délivrés sans encombre.',
+        subject: '✅ Test Envoi E-mail Réussi - Abonnements Pro',
+        text: 'Félicitations ! Votre système d\'envoi d\'e-mails fonctionne parfaitement. Les e-mails de vérification, récupération et campagnes seront délivrés sans encombre.',
         html: `
           <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #0b0f19; color: #ffffff; border-radius: 12px;">
-            <h2 style="color: #38bdf8;">✅ Test de Connexion SMTP Réussi</h2>
-            <p>Félicitations ! Votre configuration SMTP sur la plateforme est validée avec succès.</p>
-            <p>Désormais, tous les revendeurs recevront instantanément leurs codes de récupération et leurs alertes directement par e-mail.</p>
+            <h2 style="color: #38bdf8;">✅ Test d'Envoi E-mail Réussi</h2>
+            <p>Félicitations ! Votre configuration (${config.brevoApiKey ? 'API HTTP Brevo v3' : 'Relais SMTP'}) sur la plateforme est validée avec succès.</p>
+            <p>Désormais, tous les revendeurs recevront instantanément leurs codes de validation et vos campagnes e-mail partiront sans blocage.</p>
             <hr style="border: 0; border-top: 1px solid #1e293b; margin: 20px 0;" />
             <small style="color: #94a3b8;">Abonnements Pro SaaS</small>
           </div>
         `,
+        defaultSenderName: 'Abonnements Pro',
       });
 
       return NextResponse.json({
         success: true,
-        message: `E-mail de test envoyé avec succès à ${targetEmail} !`,
+        message: `E-mail de test envoyé avec succès à ${targetEmail} (${config.brevoApiKey ? 'via API HTTP Brevo' : 'via SMTP'}) !`,
       });
     }
 
-    // Save SMTP Settings
+    // Save SMTP & Brevo API Settings
     const updates: { key: string; value: string }[] = [
       { key: 'smtp_host', value: String(host || '').trim() },
       { key: 'smtp_port', value: String(port || '587').trim() },
@@ -103,6 +99,9 @@ export async function POST(req: NextRequest) {
 
     if (pass && pass !== '••••••••') {
       updates.push({ key: 'smtp_pass', value: String(pass).trim() });
+    }
+    if (brevoApiKey !== undefined && brevoApiKey !== '••••••••') {
+      updates.push({ key: 'brevo_api_key', value: String(brevoApiKey || '').trim() });
     }
 
     for (const item of updates) {

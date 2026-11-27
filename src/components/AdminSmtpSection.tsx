@@ -14,6 +14,7 @@ export default function AdminSmtpSection() {
   const [user, setUser] = useState<string>('');
   const [pass, setPass] = useState<string>('');
   const [from, setFrom] = useState<string>('');
+  const [brevoApiKey, setBrevoApiKey] = useState<string>('');
   const [isConfigured, setIsConfigured] = useState<boolean>(false);
 
   const [testEmail, setTestEmail] = useState<string>('');
@@ -31,6 +32,7 @@ export default function AdminSmtpSection() {
         if (data.config.user) setUser(data.config.user);
         if (data.config.pass) setPass(data.config.pass);
         if (data.config.from) setFrom(data.config.from);
+        if (data.config.brevoApiKey) setBrevoApiKey(data.config.brevoApiKey);
         setIsConfigured(data.config.isConfigured);
         if (!testEmail && data.config.user) setTestEmail(data.config.user);
       }
@@ -78,6 +80,7 @@ export default function AdminSmtpSection() {
           user,
           pass,
           from: from || user,
+          brevoApiKey,
         }),
       });
 
@@ -308,6 +311,22 @@ export default function AdminSmtpSection() {
                 placeholder="Plateforme Revendeurs <contact@votredomaine.com>"
                 className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
               />
+            </div>
+
+            <div className="sm:col-span-2 p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 space-y-2">
+              <label className="block text-xs font-black text-sky-300">
+                Clé API HTTP Brevo v3 (<span className="font-mono">xkeysib-...</span>) — Recommandé sur Railway
+              </label>
+              <input
+                type="password"
+                value={brevoApiKey}
+                onChange={(e) => setBrevoApiKey(e.target.value)}
+                placeholder="xkeysib-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                className="w-full px-3.5 py-2.5 bg-slate-950 border border-sky-500/40 rounded-xl text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              />
+              <span className="text-[11px] text-sky-200/80 block leading-relaxed">
+                Railway bloque souvent les ports SMTP sortants (587/465). Avec votre clé API Brevo HTTP v3 (<strong>Brevo → Paramètres → Clés SMTP &amp; API → Clés API</strong>), tous les e-mails (vérifications, campagnes, alertes) passent instantanément en HTTPS sans aucun blocage.
+              </span>
             </div>
           </div>
 
