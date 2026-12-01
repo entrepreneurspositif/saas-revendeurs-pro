@@ -137,7 +137,7 @@ export default function AdminEmailCampaignSection() {
       const data = await res.json();
       if (data.success) {
         setSmtpConfigured(Boolean(data.smtpConfigured));
-        setSmtpHost(data.smtpHost || null);
+        setSmtpHost(data.provider || data.smtpHost || null);
         setSmtpFrom(data.smtpFrom || null);
         if (data.counts) setCounts(data.counts);
         if (!testEmail && data.smtpFrom) {

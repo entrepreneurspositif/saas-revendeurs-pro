@@ -14,6 +14,7 @@ export default function AdminSmtpSection() {
   const [user, setUser] = useState<string>('');
   const [pass, setPass] = useState<string>('');
   const [from, setFrom] = useState<string>('');
+  const [resendApiKey, setResendApiKey] = useState<string>('');
   const [brevoApiKey, setBrevoApiKey] = useState<string>('');
   const [isConfigured, setIsConfigured] = useState<boolean>(false);
 
@@ -32,6 +33,7 @@ export default function AdminSmtpSection() {
         if (data.config.user) setUser(data.config.user);
         if (data.config.pass) setPass(data.config.pass);
         if (data.config.from) setFrom(data.config.from);
+        if (data.config.resendApiKey) setResendApiKey(data.config.resendApiKey);
         if (data.config.brevoApiKey) setBrevoApiKey(data.config.brevoApiKey);
         setIsConfigured(data.config.isConfigured);
         if (!testEmail && data.config.user) setTestEmail(data.config.user);
@@ -80,6 +82,7 @@ export default function AdminSmtpSection() {
           user,
           pass,
           from: from || user,
+          resendApiKey,
           brevoApiKey,
         }),
       });
@@ -234,7 +237,7 @@ export default function AdminSmtpSection() {
               </label>
               <input
                 type="text"
-                required
+                required={!resendApiKey && !brevoApiKey}
                 value={host}
                 onChange={(e) => setHost(e.target.value)}
                 placeholder="smtp.gmail.com"
@@ -249,7 +252,7 @@ export default function AdminSmtpSection() {
               <div className="flex gap-2">
                 <input
                   type="text"
-                  required
+                  required={!resendApiKey && !brevoApiKey}
                   value={port}
                   onChange={(e) => setPort(e.target.value)}
                   placeholder="465 ou 587"
@@ -276,7 +279,7 @@ export default function AdminSmtpSection() {
               </label>
               <input
                 type="text"
-                required
+                required={!resendApiKey && !brevoApiKey}
                 value={user}
                 onChange={(e) => setUser(e.target.value)}
                 placeholder="votre-email@gmail.com"
@@ -313,9 +316,25 @@ export default function AdminSmtpSection() {
               />
             </div>
 
+            <div className="sm:col-span-2 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2">
+              <label className="block text-xs font-black text-emerald-300">
+                Clé API Resend (<span className="font-mono">re_...</span>) — Recommandé &amp; Prioritaire (HTTPS 443)
+              </label>
+              <input
+                type="password"
+                value={resendApiKey}
+                onChange={(e) => setResendApiKey(e.target.value)}
+                placeholder="re_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                className="w-full px-3.5 py-2.5 bg-slate-950 border border-emerald-500/40 rounded-xl text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+              />
+              <span className="text-[11px] text-emerald-200/80 block leading-relaxed">
+                Ultra-rapide et 100% compatible Railway. Créez votre clé sur <strong>resend.com → API Keys</strong> et vérifiez votre domaine (<code>abonnementspro.com</code>) dans <strong>Domains</strong>, puis renseignez votre expéditeur ci-dessus (ex: <code>Abonnements Pro &lt;info@abonnementspro.com&gt;</code>).
+              </span>
+            </div>
+
             <div className="sm:col-span-2 p-4 rounded-2xl bg-sky-500/10 border border-sky-500/30 space-y-2">
               <label className="block text-xs font-black text-sky-300">
-                Clé API HTTP Brevo v3 (<span className="font-mono">xkeysib-...</span>) — Recommandé sur Railway
+                Clé API HTTP Brevo v3 (<span className="font-mono">xkeysib-...</span>) — Optionnel (Secours)
               </label>
               <input
                 type="password"

@@ -144,6 +144,11 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       smtpConfigured: Boolean(smtpConfig),
+      provider: smtpConfig?.resendApiKey
+        ? 'Resend'
+        : smtpConfig?.brevoApiKey
+          ? 'Brevo'
+          : smtpConfig?.host || null,
       smtpHost: smtpConfig?.host || null,
       smtpFrom: smtpConfig?.from || null,
       counts: {
@@ -225,9 +230,12 @@ export async function POST(req: NextRequest) {
     let failedCount = 0;
     const errors: string[] = [];
 
-    // Send in controlled batches of 5 (uses Brevo HTTP API v3 when brevoApiKey is set, or SMTP fallback)
-    const BATCH_SIZE = 5;
+    // Send in controlled batches (2 per 550ms for Resend rate limit, 5 otherwise)
+    const BATCH_SIZE = config.resendApiKey ? 2 : 5;
     for (let i = 0; i < targets.length; i += BATCH_SIZE) {
+      if (i > 0 && config.resendApiKey) {
+        await new Promise((r) => setTimeout(r, 550));
+      }
       const batch = targets.slice(i, i + BATCH_SIZE);
       await Promise.all(
         batch.map(async (recipient) => {

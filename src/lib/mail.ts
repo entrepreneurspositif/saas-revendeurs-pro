@@ -9,6 +9,7 @@ export interface SmtpConfig {
   pass: string;
   from: string;
   brevoApiKey?: string;
+  resendApiKey?: string;
 }
 
 export async function getSmtpConfig(): Promise<SmtpConfig | null> {
@@ -24,6 +25,7 @@ export async function getSmtpConfig(): Promise<SmtpConfig | null> {
             'smtp_from',
             'smtp_secure',
             'brevo_api_key',
+            'resend_api_key',
           ],
         },
       },
@@ -41,12 +43,13 @@ export async function getSmtpConfig(): Promise<SmtpConfig | null> {
     const secure = (map['smtp_secure'] || process.env.SMTP_SECURE) === 'true' || port === 465;
     const from = map['smtp_from'] || process.env.SMTP_FROM || user || 'info@abonnementspro.com';
     const brevoApiKey = map['brevo_api_key'] || process.env.BREVO_API_KEY || '';
+    const resendApiKey = map['resend_api_key'] || process.env.RESEND_API_KEY || '';
 
-    if (!brevoApiKey && (!host || !user || !pass)) {
+    if (!resendApiKey && !brevoApiKey && (!host || !user || !pass)) {
       return null;
     }
 
-    return { host, port, secure, user, pass, from, brevoApiKey };
+    return { host, port, secure, user, pass, from, brevoApiKey, resendApiKey };
   } catch (err) {
     console.error('Error fetching SMTP config:', err);
     return null;
@@ -68,8 +71,8 @@ function parseSender(fromRaw: string, defaultName: string): { name: string; emai
 }
 
 /**
- * Send an email via Brevo HTTP API v3 (HTTPS port 443 - works on Railway)
- * when brevoApiKey is configured, or fallback to SMTP via nodemailer.
+ * Send an email via Resend API (priority 1), Brevo HTTP API v3 (priority 2),
+ * or fallback to SMTP via nodemailer.
  */
 export async function dispatchEmail({
   config,
@@ -86,6 +89,31 @@ export async function dispatchEmail({
   text?: string;
   defaultSenderName?: string;
 }): Promise<void> {
+  if (config.resendApiKey) {
+    const sender = parseSender(config.from, defaultSenderName);
+    const formattedFrom = `${sender.name} <${sender.email}>`;
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${config.resendApiKey}`,
+      },
+      body: JSON.stringify({
+        from: formattedFrom,
+        to: [to],
+        subject,
+        html,
+        ...(text ? { text } : {}),
+      }),
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.message || errData?.name || `Erreur Resend HTTP ${res.status}`);
+    }
+    return;
+  }
+
   if (config.brevoApiKey) {
     const sender = parseSender(config.from, defaultSenderName);
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {

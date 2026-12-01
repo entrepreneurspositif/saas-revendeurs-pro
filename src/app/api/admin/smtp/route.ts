@@ -17,6 +17,7 @@ export async function GET() {
             'smtp_from',
             'smtp_secure',
             'brevo_api_key',
+            'resend_api_key',
           ],
         },
       },
@@ -28,6 +29,7 @@ export async function GET() {
     }, {} as Record<string, string>);
 
     const hasBrevoKey = Boolean(map['brevo_api_key'] || process.env.BREVO_API_KEY);
+    const hasResendKey = Boolean(map['resend_api_key'] || process.env.RESEND_API_KEY);
 
     return NextResponse.json({
       success: true,
@@ -39,8 +41,10 @@ export async function GET() {
         from: map['smtp_from'] || process.env.SMTP_FROM || '',
         secure: map['smtp_secure'] === 'true',
         brevoApiKey: map['brevo_api_key'] ? '••••••••' : '',
+        resendApiKey: map['resend_api_key'] ? '••••••••' : '',
         hasBrevoApiKey: hasBrevoKey,
-        isConfigured: hasBrevoKey || Boolean(map['smtp_host'] && map['smtp_user'] && map['smtp_pass']),
+        hasResendApiKey: hasResendKey,
+        isConfigured: hasResendKey || hasBrevoKey || Boolean(map['smtp_host'] && map['smtp_user'] && map['smtp_pass']),
       },
     });
   } catch (error: any) {
@@ -51,29 +55,34 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { action, host, port, user, pass, from, secure, brevoApiKey, testEmail } = body;
+    const { action, host, port, user, pass, from, secure, brevoApiKey, resendApiKey, testEmail } = body;
 
     // Handle Test Email
     if (action === 'test') {
       const config = await getSmtpConfig();
       if (!config) {
         return NextResponse.json(
-          { success: false, message: 'Veuillez d\'abord enregistrer la configuration SMTP ou Brevo API avant de tester.' },
+          { success: false, message: 'Veuillez d\'abord enregistrer votre clé API Resend, Brevo ou SMTP avant de tester.' },
           { status: 400 }
         );
       }
 
       const targetEmail = testEmail || config.user || config.from;
+      const providerLabel = config.resendApiKey
+        ? 'API Resend'
+        : config.brevoApiKey
+          ? 'API HTTP Brevo v3'
+          : 'Relais SMTP';
 
       await dispatchEmail({
         config,
         to: targetEmail,
         subject: '✅ Test Envoi E-mail Réussi - Abonnements Pro',
-        text: 'Félicitations ! Votre système d\'envoi d\'e-mails fonctionne parfaitement. Les e-mails de vérification, récupération et campagnes seront délivrés sans encombre.',
+        text: `Félicitations ! Votre système d'envoi d'e-mails (${providerLabel}) fonctionne parfaitement.`,
         html: `
           <div style="font-family: Arial, sans-serif; padding: 20px; background-color: #0b0f19; color: #ffffff; border-radius: 12px;">
             <h2 style="color: #38bdf8;">✅ Test d'Envoi E-mail Réussi</h2>
-            <p>Félicitations ! Votre configuration (${config.brevoApiKey ? 'API HTTP Brevo v3' : 'Relais SMTP'}) sur la plateforme est validée avec succès.</p>
+            <p>Félicitations ! Votre configuration (<strong>${providerLabel}</strong>) sur la plateforme est validée avec succès.</p>
             <p>Désormais, tous les revendeurs recevront instantanément leurs codes de validation et vos campagnes e-mail partiront sans blocage.</p>
             <hr style="border: 0; border-top: 1px solid #1e293b; margin: 20px 0;" />
             <small style="color: #94a3b8;">Abonnements Pro SaaS</small>
@@ -84,11 +93,11 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: `E-mail de test envoyé avec succès à ${targetEmail} (${config.brevoApiKey ? 'via API HTTP Brevo' : 'via SMTP'}) !`,
+        message: `E-mail de test envoyé avec succès à ${targetEmail} (via ${providerLabel}) !`,
       });
     }
 
-    // Save SMTP & Brevo API Settings
+    // Save SMTP, Resend & Brevo API Settings
     const updates: { key: string; value: string }[] = [
       { key: 'smtp_host', value: String(host || '').trim() },
       { key: 'smtp_port', value: String(port || '587').trim() },
@@ -102,6 +111,9 @@ export async function POST(req: NextRequest) {
     }
     if (brevoApiKey !== undefined && brevoApiKey !== '••••••••') {
       updates.push({ key: 'brevo_api_key', value: String(brevoApiKey || '').trim() });
+    }
+    if (resendApiKey !== undefined && resendApiKey !== '••••••••') {
+      updates.push({ key: 'resend_api_key', value: String(resendApiKey || '').trim() });
     }
 
     for (const item of updates) {
