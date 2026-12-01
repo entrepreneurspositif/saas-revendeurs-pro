@@ -330,6 +330,10 @@ body {
   animation: santaFlight 22s linear infinite;
 }
 
+.christmas-gift-fall {
+  animation: giftDrop 2.8s ease-in forwards;
+}
+
 .christmas-gift-drop-1 {
   animation: giftDrop 3.2s ease-in infinite;
 }
