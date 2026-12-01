@@ -45,6 +45,7 @@ export default function AdminPayoutsSection({
   const [autoPayoutMaxUsd, setAutoPayoutMaxUsd] = useState<number>(25);
   const [autoPayoutCooldownMinutes, setAutoPayoutCooldownMinutes] = useState<number>(60);
   const [savingAutoConfig, setSavingAutoConfig] = useState<boolean>(false);
+  const [serverOutboundIp, setServerOutboundIp] = useState<string | null>(null);
 
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -70,6 +71,9 @@ export default function AdminPayoutsSection({
           setAutoPayoutEnabled(data.autoPayoutSettings.enabled !== false);
           setAutoPayoutMaxUsd(Number(data.autoPayoutSettings.maxUsd || 25));
           setAutoPayoutCooldownMinutes(Number(data.autoPayoutSettings.cooldownMinutes ?? 60));
+        }
+        if (data.serverOutboundIp) {
+          setServerOutboundIp(data.serverOutboundIp);
         }
       }
     } catch (e) {
@@ -227,6 +231,25 @@ export default function AdminPayoutsSection({
             {autoPayoutEnabled ? '✅ Auto-Payout Activé' : 'Activer Auto-Payout'}
           </button>
         </div>
+
+        {serverOutboundIp && (
+          <div className="p-3 rounded-xl bg-slate-950/80 border border-sky-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-slate-400 font-bold">IP Sortante Actuelle du Serveur (à autoriser dans FeexPay) :</span>
+              <span className="font-mono font-black text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-lg border border-sky-500/20">
+                {serverOutboundIp}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => handleCopy('server-ip', serverOutboundIp)}
+              className="px-3 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-bold text-[11px] flex items-center gap-1 self-start sm:self-auto transition-all"
+            >
+              {copiedId === 'server-ip' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              <span>{copiedId === 'server-ip' ? 'IP Copiée !' : 'Copier l\'IP'}</span>
+            </button>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-800/80">
           <div>

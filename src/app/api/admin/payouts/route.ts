@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const [payouts, feexConfig] = await Promise.all([
+    const [payouts, feexConfig, ipRes] = await Promise.all([
       prisma.payoutRequest.findMany({
         include: {
           tenant: {
@@ -26,7 +26,15 @@ export async function GET() {
         orderBy: { createdAt: 'desc' },
       }),
       getFeexPayConfig(),
+      fetch('https://api.ipify.org?format=json', {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(3000),
+      })
+        .then((r) => r.json())
+        .catch(() => null),
     ]);
+
+    const serverOutboundIp: string | null = ipRes?.ip || null;
 
     const pendingPayouts = payouts.filter((p) => p.status === 'PENDING');
     const approvedPayouts = payouts.filter((p) => p.status === 'APPROVED');
@@ -50,6 +58,7 @@ export async function GET() {
         maxUsd: feexConfig.autoPayoutMaxUsd,
         cooldownMinutes: feexConfig.autoPayoutCooldownMinutes,
       },
+      serverOutboundIp,
       payouts,
     });
   } catch (error: any) {
