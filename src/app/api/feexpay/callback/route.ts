@@ -4,6 +4,7 @@ import { createSupplierDriver } from '@/lib/suppliers/factory';
 import { sendTelegramNotification, sendResellerTelegramNotification } from '@/lib/telegram';
 import { sendResellerOrderNotificationEmail } from '@/lib/mail';
 import { provisionOtpOrderOnPayment } from '@/lib/onlinesim';
+import { getFeexPayConfig } from '@/lib/feexpay';
 
 export const dynamic = 'force-dynamic';
 
@@ -88,10 +89,52 @@ async function processCallback(req: NextRequest) {
   const ticketCode = extractTicketCode(data);
 
   const rawStatus = String(
-    data.status || data.transaction_status || data.state || ''
+    data.status ||
+      data.transaction_status ||
+      data.statusTrans ||
+      data.transactionStatus ||
+      data.state ||
+      data.data?.status ||
+      ''
   ).toUpperCase();
   const validSuccessStatuses = ['SUCCESS', 'SUCCESSFUL', 'PAID', 'COMPLETED', 'APPROVED', '200'];
-  const isSuccessful = validSuccessStatuses.includes(rawStatus) || data.status === true;
+  let isSuccessful = validSuccessStatuses.includes(rawStatus) || data.status === true;
+
+  // If browser redirect omitted `status` (e.g., FeexPay V2 redirect with only `reference`), verify via FeexPay API
+  const feexRef = String(
+    data.reference || data.id_transaction || data.transaction_id || data.order_id || data.ref || ''
+  ).trim();
+  const isExplicitFailure = ['FAILED', 'CANCELLED', 'CANCELED', 'ERROR', 'REJECTED'].includes(rawStatus);
+
+  if (!isSuccessful && !isExplicitFailure && feexRef) {
+    try {
+      const feexConfig = await getFeexPayConfig();
+      if (feexConfig.apiKey) {
+        const statusUrls = [
+          `https://api-v2.feexpay.me/api/transactions/public/single/status/${encodeURIComponent(feexRef)}`,
+          `https://api.feexpay.me/api/transactions/public/single/status/${encodeURIComponent(feexRef)}`,
+        ];
+        for (const statusUrl of statusUrls) {
+          const vRes = await fetch(statusUrl, {
+            headers: { Authorization: `Bearer ${feexConfig.apiKey}` },
+            cache: 'no-store',
+          }).catch(() => null);
+          if (vRes && vRes.ok) {
+            const vData = await vRes.json().catch(() => ({}));
+            const verifiedStatus = String(
+              vData?.status || vData?.data?.status || vData?.transaction_status || ''
+            ).toUpperCase();
+            if (validSuccessStatuses.includes(verifiedStatus)) {
+              isSuccessful = true;
+              break;
+            }
+          }
+        }
+      }
+    } catch (verifyErr) {
+      console.error('FeexPay status verification fallback error:', verifyErr);
+    }
+  }
 
   if (!ticketCode) {
     if (isBrowser) {
@@ -119,8 +162,15 @@ async function processCallback(req: NextRequest) {
   });
 
   if (order) {
-    if (order.status !== 'COMPLETED' && isSuccessful) {
-      const suppProd = order.product?.activeSupplierProduct;
+    if (order.status === 'PENDING_PAYMENT' && isSuccessful) {
+      // Atomic lock so concurrent webhook + browser redirect cannot trigger duplicate supplier purchases
+      const orderLock = await prisma.order.updateMany({
+        where: { id: order.id, status: 'PENDING_PAYMENT' },
+        data: { status: 'PROCESSING' },
+      });
+
+      if (orderLock.count > 0) {
+        const suppProd = order.product?.activeSupplierProduct;
       let deliveredCredentialsText = '';
 
       if (suppProd && suppProd.supplier && suppProd.supplier.isActive) {
@@ -259,6 +309,7 @@ async function processCallback(req: NextRequest) {
             ticketCode: order.ticketCode,
           }).catch(console.error);
         }
+      }
       }
     }
 

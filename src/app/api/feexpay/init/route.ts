@@ -169,8 +169,6 @@ export async function POST(req: NextRequest) {
       amountUSD: amountUsd,
       amountXOF: amountXof,
       description,
-      shopId: config.shopId,
-      apiKey: config.apiKey,
       callbackUrl,
       paymentUrl: checkoutUrl,
       message: 'Paramètres de paiement FeexPay générés avec succès.',
