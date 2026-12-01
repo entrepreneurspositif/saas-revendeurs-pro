@@ -366,6 +366,16 @@ export default function AdminDashboardPage() {
       };
     }
 
+    if (nameLower.includes('evoera') || nameLower.includes('evolution') || urlLower.includes('evoera')) {
+      return {
+        title: 'Evolution Era API',
+        botUrl: 'https://t.me/Evolution_Era_bot',
+        webUrl: 'https://evoera.duckdns.org/api/v1',
+        instructions: "Rechargez votre portefeuille et gérez votre clé API via le Bot Telegram @Evolution_Era_bot.",
+        contact: "@Evolution_Era_bot sur Telegram",
+      };
+    }
+
     return {
       title: supplier.name || 'Fournisseur API',
       botUrl: null,

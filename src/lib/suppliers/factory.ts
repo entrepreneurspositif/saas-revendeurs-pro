@@ -2,6 +2,7 @@ import { ISupplierDriver } from './types';
 import { CanbosoDriver } from './canbosoDriver';
 import { InsightXProDriver } from './insightxproDriver';
 import { HubxStoreDriver } from './hubxStoreDriver';
+import { EvoEraDriver } from './evoeraDriver';
 import { GenericSupplierDriver } from './genericDriver';
 
 export function createSupplierDriver(supplier: {
@@ -39,6 +40,16 @@ export function createSupplierDriver(supplier: {
 
   if (typeLower === 'canboso' || urlLower.includes('canboso') || nameLower.includes('canboso')) {
     return new CanbosoDriver(supplier.apiUrl, supplier.apiKey);
+  }
+
+  if (
+    typeLower === 'evoera' ||
+    typeLower === 'evolutionera' ||
+    urlLower.includes('evoera') ||
+    nameLower.includes('evoera') ||
+    nameLower.includes('evolution')
+  ) {
+    return new EvoEraDriver(supplier.apiUrl, supplier.apiKey);
   }
 
   return new GenericSupplierDriver(supplier.apiUrl, supplier.apiKey, supplier.name || 'Fournisseur');
