@@ -3,6 +3,8 @@ import { CanbosoDriver } from './canbosoDriver';
 import { InsightXProDriver } from './insightxproDriver';
 import { HubxStoreDriver } from './hubxStoreDriver';
 import { EvoEraDriver } from './evoeraDriver';
+import { DigitalCoreDriver } from './digitalCoreDriver';
+import { DigitaStoreDriver } from './digitaStoreDriver';
 import { GenericSupplierDriver } from './genericDriver';
 
 export function createSupplierDriver(supplier: {
@@ -50,6 +52,23 @@ export function createSupplierDriver(supplier: {
     nameLower.includes('evolution')
   ) {
     return new EvoEraDriver(supplier.apiUrl, supplier.apiKey);
+  }
+
+  if (
+    typeLower === 'digitalcore' ||
+    urlLower.includes('digitalcore') ||
+    nameLower.includes('digitalcore')
+  ) {
+    return new DigitalCoreDriver(supplier.apiUrl, supplier.apiKey);
+  }
+
+  if (
+    typeLower === 'digitastore' ||
+    urlLower.includes('digitastore') ||
+    nameLower.includes('digitastore') ||
+    keyLower.startsWith('rs_live_')
+  ) {
+    return new DigitaStoreDriver(supplier.apiUrl, supplier.apiKey);
   }
 
   return new GenericSupplierDriver(supplier.apiUrl, supplier.apiKey, supplier.name || 'Fournisseur');

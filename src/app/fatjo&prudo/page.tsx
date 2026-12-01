@@ -376,6 +376,26 @@ export default function AdminDashboardPage() {
       };
     }
 
+    if (nameLower.includes('digitalcore') || urlLower.includes('digitalcore')) {
+      return {
+        title: 'DigitalCore Store API',
+        botUrl: 'https://t.me/DCoreStoreBot',
+        webUrl: 'https://digitalcore.top/docs',
+        instructions: "Rechargez votre solde et générez votre clé Api-Key via le Bot Telegram @DCoreStoreBot (menu Reseller API).",
+        contact: "@DCoreStoreBot sur Telegram",
+      };
+    }
+
+    if (nameLower.includes('digitastore') || urlLower.includes('digitastore') || keyLower.startsWith('rs_live_')) {
+      return {
+        title: 'DigitaStore Reseller API',
+        botUrl: null,
+        webUrl: 'https://shop.digitastore.dpdns.org/api/docs',
+        instructions: "Rechargez votre portefeuille via le bot Telegram DigitaStore (Add Funds) et gérez votre clé rs_live_ dans Reseller API.",
+        contact: "Portail DigitaStore",
+      };
+    }
+
     return {
       title: supplier.name || 'Fournisseur API',
       botUrl: null,
