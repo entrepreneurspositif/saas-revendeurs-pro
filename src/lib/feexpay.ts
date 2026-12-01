@@ -30,22 +30,17 @@ export async function getFeexPayConfig(): Promise<FeexPayConfig> {
     return acc;
   }, {} as Record<string, string>);
 
-  const DEFAULT_FEEXPAY_API_KEY = 'fp_yK5LTDuJYFkx3t6ElDkrC1wfC9ZIgOJ6ua3rCNj8pktir1oBExlVDRkQvOGidNZW';
-  const DEFAULT_FEEXPAY_SHOP_ID = '673db7093c2872d9f60742de';
-
   const envKey = process.env.FEEXPAY_PAYOUT_API_KEY || process.env.FEEXPAY_API_KEY;
   const dbKey = map['feexpay_api_key'];
   const resolvedKey =
     (envKey && envKey.trim().startsWith('fp_') ? envKey.trim() : '') ||
-    (dbKey && dbKey.trim().startsWith('fp_') ? dbKey.trim() : '') ||
-    DEFAULT_FEEXPAY_API_KEY;
+    (dbKey && dbKey.trim().startsWith('fp_') ? dbKey.trim() : '');
 
   const envShop = process.env.FEEXPAY_SHOP_ID;
   const dbShop = map['feexpay_shop_id'];
   const resolvedShop =
     (envShop && envShop.trim().length >= 10 ? envShop.trim() : '') ||
-    (dbShop && dbShop.trim().length >= 10 ? dbShop.trim() : '') ||
-    DEFAULT_FEEXPAY_SHOP_ID;
+    (dbShop && dbShop.trim().length >= 10 ? dbShop.trim() : '');
 
   return {
     apiKey: resolvedKey,

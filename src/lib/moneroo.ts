@@ -5,7 +5,7 @@ export interface MonerooConfig {
   enabled: boolean;
 }
 
-export const DEFAULT_MONEROO_SECRET_KEY = 'pvk_sandbox_r46iyu|01M43647C70K9342SV9X9NS32M';
+export const DEFAULT_MONEROO_SECRET_KEY = process.env.MONEROO_SECRET_KEY || '';
 
 export async function getMonerooConfig(): Promise<MonerooConfig> {
   try {

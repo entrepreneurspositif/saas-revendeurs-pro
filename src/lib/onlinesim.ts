@@ -60,13 +60,13 @@ export async function getOnlineSimConfig() {
     const userSetting = await prisma.setting.findUnique({ where: { key: 'ONLINESIM_USER_ID' } });
     const marginSetting = await prisma.setting.findUnique({ where: { key: 'ONLINESIM_MARGIN_PERCENT' } });
     
-    const apiKey = keySetting?.value || process.env.ONLINESIM_API_KEY || 'D7b35U1V9w7fAUr-wh87r8Bj-8k17Le4u-jGg3HshL-XY7kS1faZRZ9gQW';
-    const userId = userSetting?.value || '780784';
+    const apiKey = keySetting?.value || process.env.ONLINESIM_API_KEY || '';
+    const userId = userSetting?.value || process.env.ONLINESIM_USER_ID || '';
     const marginPercent = marginSetting ? parseFloat(marginSetting.value) : 30;
     
     return { apiKey, userId, marginPercent };
   } catch (e) {
-    return { apiKey: 'D7b35U1V9w7fAUr-wh87r8Bj-8k17Le4u-jGg3HshL-XY7kS1faZRZ9gQW', userId: '780784', marginPercent: 30 };
+    return { apiKey: process.env.ONLINESIM_API_KEY || '', userId: process.env.ONLINESIM_USER_ID || '', marginPercent: 30 };
   }
 }
 

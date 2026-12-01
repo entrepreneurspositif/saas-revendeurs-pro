@@ -89,8 +89,8 @@ export default function AdminDashboardPage() {
   const [productRequests, setProductRequests] = useState<any[]>([]);
 
   // OnlineSIM OTP State
-  const [onlineSimApiKey, setOnlineSimApiKey] = useState<string>('D7b35U1V9w7fAUr-wh87r8Bj-8k17Le4u-jGg3HshL-XY7kS1faZRZ9gQW');
-  const [onlineSimUserId, setOnlineSimUserId] = useState<string>('780784');
+  const [onlineSimApiKey, setOnlineSimApiKey] = useState<string>('');
+  const [onlineSimUserId, setOnlineSimUserId] = useState<string>('');
   const [onlineSimMargin, setOnlineSimMargin] = useState<number>(30);
   const [onlineSimBalance, setOnlineSimBalanceState] = useState<number | null>(null);
   const [savingOnlineSim, setSavingOnlineSim] = useState<boolean>(false);
@@ -180,12 +180,12 @@ export default function AdminDashboardPage() {
 
   // Payment Gateways Admin State
   const [manualPaymentEnabled, setManualPaymentEnabled] = useState<boolean>(true);
-  const [feexpayApiKey, setFeexpayApiKey] = useState<string>('fp_yK5LTDuJYFkx3t6ElDkrC1wfC9ZIgOJ6ua3rCNj8pktir1oBExlVDRkQvOGidNZW');
-  const [feexpayShopId, setFeexpayShopId] = useState<string>('673db7093c2872d9f60742de');
+  const [feexpayApiKey, setFeexpayApiKey] = useState<string>('');
+  const [feexpayShopId, setFeexpayShopId] = useState<string>('');
   const [feexpayEnabled, setFeexpayEnabled] = useState<boolean>(true);
 
   // Moneroo Admin State
-  const [monerooSecretKey, setMonerooSecretKey] = useState<string>('pvk_sandbox_r46iyu|01M43647C70K9342SV9X9NS32M');
+  const [monerooSecretKey, setMonerooSecretKey] = useState<string>('');
   const [monerooEnabled, setMonerooEnabled] = useState<boolean>(true);
 
   // Custom 3rd Gateway Admin State
@@ -3559,7 +3559,7 @@ export default function AdminDashboardPage() {
                       type={isSecretVisible('feexpayKey') ? 'text' : 'password'}
                       value={feexpayApiKey}
                       onChange={(e) => setFeexpayApiKey(e.target.value)}
-                      placeholder="fp_yK5LTDuJYF..."
+                      placeholder="fp_..."
                       autoComplete="new-password"
                       data-lpignore="true"
                       className="w-full bg-slate-950 border border-slate-800 rounded-2xl pl-4 pr-10 py-3 text-xs font-mono text-emerald-400 focus:outline-none focus:border-emerald-500"

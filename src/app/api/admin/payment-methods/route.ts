@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     let validFeexKey = String(feexpayApiKey || '').trim();
     if (validFeexKey && !validFeexKey.startsWith('fp_')) {
       const current = await prisma.setting.findUnique({ where: { key: 'feexpay_api_key' } });
-      validFeexKey = current?.value?.startsWith('fp_') ? current.value : 'fp_yK5LTDuJYFkx3t6ElDkrC1wfC9ZIgOJ6ua3rCNj8pktir1oBExlVDRkQvOGidNZW';
+      validFeexKey = current?.value?.startsWith('fp_') ? current.value : '';
     }
 
     const updates = [
