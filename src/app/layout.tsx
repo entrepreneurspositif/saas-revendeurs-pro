@@ -6,6 +6,7 @@ import { CurrencyProvider } from '@/components/CurrencyContext';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
 import MarketingTracker from '@/components/MarketingTracker';
 import JsonLd from '@/components/JsonLd';
+import ChristmasDecor from '@/components/ChristmasDecor';
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -116,6 +117,7 @@ export default function RootLayout({
         <ThemeProvider>
           <CurrencyProvider>
             <MarketingTracker />
+            <ChristmasDecor />
             <AnnouncementBanner />
             {children}
           </CurrencyProvider>

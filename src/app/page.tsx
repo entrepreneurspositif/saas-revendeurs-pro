@@ -440,11 +440,11 @@ export default function StorefrontPage() {
         <div className="max-w-5xl mx-auto flex flex-col items-center text-center space-y-4 relative z-10">
           {/* Compact Headline */}
           <div className="space-y-2.5 max-w-3xl">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.1] text-[11px] font-semibold text-slate-700 dark:text-slate-300 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-              <span className="text-slate-900 dark:text-white font-bold">Abonnements &amp; Licences Pro</span>
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-white/[0.04] border border-rose-200/80 dark:border-white/[0.1] text-[11px] font-semibold text-slate-700 dark:text-slate-300 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+              <span className="text-xs leading-none">🎄</span>
+              <span className="text-slate-900 dark:text-white font-bold">Spécial Décembre &amp; Fêtes</span>
               <span className="text-slate-300 dark:text-slate-600">•</span>
-              <span className="text-sky-600 dark:text-sky-400 font-semibold">Livraison &lt; 2 min</span>
+              <span className="text-rose-600 dark:text-rose-400 font-semibold">Cadeaux &amp; Livraison &lt; 2 min</span>
             </div>
 
             <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">

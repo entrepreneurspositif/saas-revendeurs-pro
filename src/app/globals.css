@@ -260,3 +260,80 @@ body {
 .btn-tactile:active:not(:disabled) {
   transform: translateY(0) scale(0.97);
 }
+
+/* -------------------------------------------------------------
+ * CHRISTMAS & DECEMBER ANIMATIONS
+ * ------------------------------------------------------------- */
+@keyframes snowFall {
+  0% {
+    transform: translateY(-20px) translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(50vh) translateX(18px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(105vh) translateX(-10px) rotate(360deg);
+  }
+}
+
+@keyframes santaFlight {
+  0% {
+    transform: translateX(-280px) translateY(12px) rotate(-2deg);
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.85;
+  }
+  25% {
+    transform: translateX(25vw) translateY(-10px) rotate(1deg);
+  }
+  50% {
+    transform: translateX(55vw) translateY(8px) rotate(-1.5deg);
+  }
+  75% {
+    transform: translateX(85vw) translateY(-12px) rotate(1deg);
+    opacity: 0.85;
+  }
+  92% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(112vw) translateY(6px) rotate(-1deg);
+    opacity: 0;
+  }
+}
+
+@keyframes giftDrop {
+  0% {
+    transform: translateY(0px) scale(0.75) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(95px) scale(1) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+.christmas-snowflake {
+  animation-name: snowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.christmas-santa-flight {
+  animation: santaFlight 22s linear infinite;
+}
+
+.christmas-gift-drop-1 {
+  animation: giftDrop 3.2s ease-in infinite;
+}
+
+.christmas-gift-drop-2 {
+  animation: giftDrop 3.2s ease-in 1.6s infinite;
+}
