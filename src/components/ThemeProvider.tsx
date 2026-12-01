@@ -13,15 +13,15 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'cyberpunk',
+  theme: 'light',
   setTheme: async () => {},
-  isDark: true,
+  isDark: false,
   toggleDarkLight: () => {},
   loading: true,
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeType>('cyberpunk');
+  const [theme, setThemeState] = useState<ThemeType>('light');
   const [loading, setLoading] = useState<boolean>(true);
 
   const applyThemeToDOM = (t: ThemeType) => {

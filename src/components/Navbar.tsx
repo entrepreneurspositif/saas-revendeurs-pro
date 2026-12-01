@@ -40,7 +40,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-white/90 dark:bg-[#070b14]/90 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.08] transition-all">
+      <header className="sticky top-0 z-50 w-full bg-white/85 dark:bg-[#070b14]/90 backdrop-blur-md border-b border-slate-200/70 dark:border-white/[0.08] transition-all">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           
           {/* Brand Logo & Tagline */}
@@ -145,7 +145,7 @@ export default function Navbar() {
             {/* Reseller SaaS Portal CTA */}
             <Link
               href="/reseller/dashboard"
-              className="hidden sm:inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-sky-500/20 transition-all hover:scale-[1.02]"
+              className="hidden sm:inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs shadow-sm hover:shadow-md shadow-sky-500/20 btn-shimmer btn-tactile"
             >
               <Store className="w-3.5 h-3.5" />
               <span>Espace Revendeur</span>
@@ -201,7 +201,7 @@ export default function Navbar() {
               <Link
                 href="/reseller/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-xs shadow-md shadow-sky-500/20"
+                className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-xs shadow-md shadow-sky-500/20 btn-shimmer btn-tactile"
               >
                 <Store className="w-4 h-4" />
                 <span>Espace Revendeur SaaS</span>

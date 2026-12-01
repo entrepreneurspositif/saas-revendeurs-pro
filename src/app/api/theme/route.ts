@@ -10,10 +10,10 @@ export async function GET() {
       where: { key: 'active_theme' },
     });
 
-    const theme = setting ? setting.value : 'cyberpunk';
+    const theme = setting ? setting.value : 'light';
     return NextResponse.json({ success: true, theme });
   } catch (error: any) {
-    return NextResponse.json({ success: false, theme: 'cyberpunk', message: error.message });
+    return NextResponse.json({ success: false, theme: 'light', message: error.message });
   }
 }
 

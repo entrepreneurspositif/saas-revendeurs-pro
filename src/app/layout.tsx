@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { CurrencyProvider } from '@/components/CurrencyContext';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
 import MarketingTracker from '@/components/MarketingTracker';
 import JsonLd from '@/components/JsonLd';
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://abonnementspro.com'),
@@ -101,11 +108,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" data-theme="cyberpunk" className="overflow-x-clip">
+    <html lang="fr" data-theme="light" className="overflow-x-clip">
       <head>
         <JsonLd />
       </head>
-      <body className="antialiased min-h-screen overflow-x-clip w-full max-w-full">
+      <body className={`${jakarta.className} antialiased min-h-screen overflow-x-clip w-full max-w-full`}>
         <ThemeProvider>
           <CurrencyProvider>
             <MarketingTracker />

@@ -425,39 +425,39 @@ export default function StorefrontPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 font-sans selection:bg-sky-500 selection:text-white transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#fafbfd] dark:bg-[#070b14] text-slate-900 dark:text-slate-100 font-sans selection:bg-sky-500 selection:text-white transition-colors">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqSchema) }}
       />
       <Navbar />
 
-      {/* HERO SECTION - COMPACT & DIRECT TO CATALOGUE */}
-      <section className="relative overflow-hidden pt-7 sm:pt-10 pb-7 sm:pb-9 px-4 sm:px-6 lg:px-8 bg-grid-pattern border-b border-slate-200 dark:border-white/[0.08]">
-        {/* Soft Radial Ambient Lighting */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[240px] bg-gradient-to-b from-sky-500/15 via-indigo-500/10 to-transparent blur-3xl pointer-events-none -z-10" />
+      {/* HERO SECTION - SOFT, LIGHT & WELCOMING */}
+      <section className="relative overflow-hidden pt-8 sm:pt-11 pb-8 sm:pb-10 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white via-[#fafbfd] to-[#f4f7fb] dark:from-[#070b14] dark:via-[#070b14] dark:to-[#070b14] border-b border-slate-200/70 dark:border-white/[0.08]">
+        {/* Soft Pastel Ambient Wash */}
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-[720px] h-[260px] bg-gradient-to-r from-sky-200/40 via-indigo-200/30 to-emerald-100/35 dark:from-sky-500/15 dark:via-indigo-500/10 dark:to-transparent rounded-full blur-3xl pointer-events-none -z-10" />
 
         <div className="max-w-5xl mx-auto flex flex-col items-center text-center space-y-4 relative z-10">
           {/* Compact Headline */}
-          <div className="space-y-2 max-w-3xl">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/80 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] text-[11px] font-semibold text-slate-700 dark:text-slate-300 shadow-sm backdrop-blur-md">
+          <div className="space-y-2.5 max-w-3xl">
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.1] text-[11px] font-semibold text-slate-700 dark:text-slate-300 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
               <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
               <span className="text-slate-900 dark:text-white font-bold">Abonnements &amp; Licences Pro</span>
-              <span className="text-slate-400">•</span>
-              <span className="text-sky-600 dark:text-sky-400 font-medium">Livraison &lt; 2 min</span>
+              <span className="text-slate-300 dark:text-slate-600">•</span>
+              <span className="text-sky-600 dark:text-sky-400 font-semibold">Livraison &lt; 2 min</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
               Vos Abonnements au{' '}
               <span className="gradient-accent">Tarif Grossiste Direct</span>
             </h1>
-            <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-xl mx-auto">
+            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
               IA, Streaming &amp; Licences garanties — Paiement Mobile instantané 24/7.
             </p>
           </div>
 
           {/* Action CTAs + Compact Trust Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <button
               onClick={() => {
                 setShowLookupModal(true);
@@ -465,19 +465,19 @@ export default function StorefrontPage() {
                 setLookupError(null);
                 setLookupTicketCode('');
               }}
-              className="px-4 py-2.5 rounded-xl bg-white dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.09] border border-slate-200 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs flex items-center space-x-2 transition-all shadow-sm dark:shadow-none"
+              className="group px-5 py-2.5 rounded-xl bg-white dark:bg-white/[0.05] hover:bg-slate-50 dark:hover:bg-white/[0.09] border border-slate-200/90 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs flex items-center space-x-2 shadow-[0_2px_10px_rgba(15,23,42,0.05)] hover:shadow-md btn-tactile"
             >
-              <Ticket className="w-4 h-4 text-sky-500 dark:text-sky-400" />
+              <Ticket className="w-4 h-4 text-sky-500 dark:text-sky-400 group-hover:-rotate-12 transition-transform duration-300" />
               <span>Suivre ma Commande</span>
             </button>
 
             <Link
               href="/reseller/register"
-              className="px-4 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-bold text-xs flex items-center space-x-1.5 transition-all"
+              className="group px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-bold text-xs flex items-center space-x-1.5 shadow-md shadow-emerald-500/20 hover:shadow-lg hover:shadow-emerald-500/30 btn-shimmer btn-tactile"
             >
               <Store className="w-4 h-4" />
               <span>Devenir Revendeur SaaS</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
             </Link>
           </div>
 
@@ -682,7 +682,7 @@ export default function StorefrontPage() {
               return (
                 <div
                   key={product.id}
-                  className="top-edge-highlight group rounded-2xl bg-white dark:bg-[#0a0f1d]/90 hover:bg-slate-50 dark:hover:bg-[#0d1427] border border-slate-200 dark:border-white/[0.08] hover:border-sky-500/40 p-3.5 sm:p-5 flex flex-col justify-between transition-all duration-200 shadow-sm hover:shadow-xl dark:shadow-md hover:shadow-sky-500/5 relative overflow-hidden"
+                  className="top-edge-highlight group rounded-2xl bg-white dark:bg-[#0a0f1d]/90 border border-slate-200/75 dark:border-white/[0.08] hover:border-sky-300 dark:hover:border-sky-500/40 p-3.5 sm:p-5 flex flex-col justify-between transition-all duration-300 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_14px_30px_-8px_rgba(14,165,233,0.14)] hover:-translate-y-1 relative overflow-hidden"
                 >
                   <div className="space-y-3">
                     {/* Top Row: Category + Stock Tag */}
@@ -750,13 +750,13 @@ export default function StorefrontPage() {
                     <button
                       onClick={() => handleOpenPurchase(product)}
                       disabled={!isAvailable}
-                      className={`px-3 sm:px-5 py-2 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition-all shadow-md w-full sm:w-auto ${
+                      className={`group/btn px-3.5 sm:px-5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 w-full sm:w-auto ${
                         isAvailable
-                          ? 'bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-extrabold shadow-sky-500/20 hover:scale-[1.02]'
-                          : 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
+                          ? 'bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-extrabold btn-shimmer btn-pulse-soft btn-tactile'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed'
                       }`}
                     >
-                      <Ticket className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <Ticket className={`w-3.5 h-3.5 stroke-[2.5] ${isAvailable ? 'group-hover/btn:rotate-[-10deg] group-hover/btn:scale-110 transition-transform duration-200' : ''}`} />
                       <span>{isAvailable ? 'Commander' : 'Épuisé'}</span>
                     </button>
                   </div>
@@ -824,40 +824,40 @@ export default function StorefrontPage() {
       </main>
 
       {/* SECTION: COMMENT ÇA FONCTIONNE (3 ÉTAPES CLAIRES) */}
-      <section className="border-t border-slate-200 dark:border-white/[0.08] bg-slate-100/60 dark:bg-[#090e1a]/60 py-16 px-4 sm:px-6 lg:px-8">
+      <section className="border-t border-slate-200/70 dark:border-white/[0.08] bg-[#f4f7fb] dark:bg-[#090e1a]/60 py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-12">
           
           <div className="text-center space-y-2 max-w-2xl mx-auto">
             <span className="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Processus Transparent</span>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Comment obtenir vos abonnements en 3 étapes ?
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Un système pensé pour être ultra-simple, sécurisé et rapide pour tous les utilisateurs en Afrique et à l&apos;international.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] relative space-y-4 shadow-sm">
+            <div className="p-6 rounded-3xl bg-white dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.08] relative space-y-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md transition-shadow">
               <span className="text-3xl font-black text-sky-500/25 dark:text-sky-500/30">01</span>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Choisissez votre Produit</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Parcourez notre catalogue et sélectionnez votre abonnement (Netflix, ChatGPT, Canva, Spotify, etc.) avec la durée souhaitée.
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] relative space-y-4 shadow-sm">
+            <div className="p-6 rounded-3xl bg-white dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.08] relative space-y-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md transition-shadow">
               <span className="text-3xl font-black text-indigo-500/25 dark:text-indigo-500/30">02</span>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Paiement Mobile Money ou Crypto</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Réglez en 1 clic par Wave, MTN MoMo, Orange Money, Moov ou Crypto USDT. La transaction est 100% chiffrée et sécurisée.
               </p>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.08] relative space-y-4 shadow-sm">
+            <div className="p-6 rounded-3xl bg-white dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/[0.08] relative space-y-4 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-md transition-shadow">
               <span className="text-3xl font-black text-emerald-500/25 dark:text-emerald-500/30">03</span>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Identifiants Livrés Immédiatement</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Votre Code Ticket est généré et vos accès vous sont délivrés instantanément avec les instructions d&apos;utilisation complètes.
               </p>
             </div>
@@ -866,37 +866,37 @@ export default function StorefrontPage() {
       </section>
 
       {/* SECTION: DEVENIR REVENDEUR SAAS (B2B SHOWCASE) */}
-      <section className="border-t border-slate-200 dark:border-white/[0.08] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-50 dark:bg-gradient-to-b dark:from-[#0a1224] dark:to-[#070b14]">
+      <section className="border-t border-slate-200/70 dark:border-white/[0.08] py-16 sm:py-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-[#fafbfd] dark:bg-gradient-to-b dark:from-[#0a1224] dark:to-[#070b14]">
         <div className="max-w-7xl mx-auto">
-          <div className="rounded-3xl border border-sky-500/30 p-8 sm:p-12 bg-white dark:bg-sky-500/[0.03] backdrop-blur-xl relative overflow-hidden space-y-8 shadow-lg dark:shadow-none">
+          <div className="rounded-3xl border border-slate-200/80 dark:border-sky-500/30 p-8 sm:p-12 bg-white dark:bg-sky-500/[0.03] relative overflow-hidden space-y-8 shadow-[0_8px_30px_rgba(15,23,42,0.04)] dark:shadow-none">
             <div className="max-w-2xl space-y-4">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-bold">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200/70 dark:border-sky-500/20 text-sky-600 dark:text-sky-400 text-xs font-bold">
                 <Store className="w-3.5 h-3.5" />
                 <span>Opportunité Entrepreneur Digital</span>
               </div>
-              <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+              <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
                 Lancez votre Propre Boutique d&apos;Abonnements en 2 Minutes
               </h2>
-              <p className="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+              <p className="text-slate-500 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
                 Rejoignez notre réseau de revendeurs certifiés : recevez votre propre site e-commerce avec votre marque, 
                 un sous-domaine offert, vos propres prix de revente et encaissez vos bénéfices directement via Mobile Money.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08]">
+              <div className="p-4 rounded-2xl bg-[#f8fafc] dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.08]">
                 <span className="block text-sky-600 dark:text-sky-400 font-bold text-sm">Jusqu&apos;à -60%</span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">Réductions grossiste exclusives</span>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08]">
+              <div className="p-4 rounded-2xl bg-[#f8fafc] dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.08]">
                 <span className="block text-emerald-600 dark:text-emerald-400 font-bold text-sm">Sous-Domaine Offert</span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">Vitrine clé en main personnalisée</span>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08]">
+              <div className="p-4 rounded-2xl bg-[#f8fafc] dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.08]">
                 <span className="block text-purple-600 dark:text-purple-400 font-bold text-sm">100% Vos Marges</span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">Définissez librement vos prix</span>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08]">
+              <div className="p-4 rounded-2xl bg-[#f8fafc] dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/[0.08]">
                 <span className="block text-amber-600 dark:text-amber-400 font-bold text-sm">Retraits Instantanés</span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">Paiement Mobile Money automatique</span>
               </div>
@@ -905,14 +905,14 @@ export default function StorefrontPage() {
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 href="/reseller/register"
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-sky-500/25 flex items-center space-x-2"
+                className="group px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center space-x-2 btn-shimmer btn-pulse-soft btn-tactile"
               >
                 <span>Créer ma Boutique Revendeur</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
               </Link>
               <Link
                 href="/reseller/login"
-                className="px-5 py-3 rounded-xl bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200 dark:hover:bg-white/[0.09] border border-slate-200 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs sm:text-sm"
+                className="px-5 py-3 rounded-xl bg-slate-100 dark:bg-white/[0.05] hover:bg-slate-200/80 dark:hover:bg-white/[0.09] border border-slate-200/80 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs sm:text-sm btn-tactile"
               >
                 <span>Connexion Espace Revendeur</span>
               </Link>
