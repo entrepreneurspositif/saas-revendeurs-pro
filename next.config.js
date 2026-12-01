@@ -4,6 +4,7 @@ const nextConfig = {
   poweredByHeader: false,
   swcMinify: true,
   experimental: {
+    instrumentationHook: true,
     serverComponentsExternalPackages: [
       '@libsql/client',
       '@prisma/adapter-libsql',
