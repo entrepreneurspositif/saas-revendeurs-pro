@@ -15,12 +15,204 @@ import {
 } from 'lucide-react';
 
 type AudienceType = 'all_contacts' | 'customers' | 'resellers' | 'active_resellers' | 'custom';
-type CampaignPreset = 'promo_catalog' | 'reseller_recruit' | 'otp_service' | 'vip_exclusives';
+type CampaignPreset =
+  | 'promo_catalog'
+  | 'reseller_recruit'
+  | 'otp_service'
+  | 'vip_exclusives'
+  | 'reseller_updates'
+  | 'reseller_boost'
+  | 'reseller_reactivate'
+  | 'reseller_upgrade_pro';
+
+type ConceptTarget = 'customers' | 'resellers';
+type ConceptTone = 'pro' | 'urgence' | 'partenaire';
+
+function generateEmailFromConcept({
+  concept,
+  target,
+  tone,
+  variant = 0,
+}: {
+  concept: string;
+  target: ConceptTarget;
+  tone: ConceptTone;
+  variant?: number;
+}): { subject: string; body: string; ctaText: string; ctaUrl: string } {
+  const clean = concept.trim();
+  const lower = clean.toLowerCase();
+
+  const isPromo = /promo|réduc|reduc|remise|soldes|%|gratuit|offert|flash|baiss/i.test(lower);
+  const isOtp = /otp|sms|numéro|numero|whatsapp|telegram/i.test(lower) && !/bot telegram|alerte telegram/i.test(lower);
+  const isVip = /vip|exclusif|méthode|methode|privé|prive/i.test(lower);
+  const isUpgrade = /pro|starter|plan|abonnement revendeur|domaine|marge/i.test(lower) && target === 'resellers';
+  const isUpdate = /nouveauté|nouveaute|mise à jour|update|synchro|auto|resend|feexpay|retrait|fonctionnalit/i.test(lower);
+
+  const isReseller =
+    target === 'resellers' ||
+    /revendeur|boutique|marge|retrait|wallet|dashboard|cockpit|vitrine/i.test(lower);
+
+  const toneBadge =
+    tone === 'urgence' ? '🔥 ' : tone === 'partenaire' ? '🤝 ' : '✨ ';
+
+  if (isReseller) {
+    const subjects = [
+      `${toneBadge}{{name}}, nouveauté importante pour votre boutique revendeur !`,
+      `${toneBadge}Info Partenaire {{name}} : ${clean.slice(0, 58)}${clean.length > 58 ? '...' : ''}`,
+      `🚀 {{name}}, optimisez votre boutique Abonnements Pro dès aujourd'hui`,
+    ];
+    const intro =
+      tone === 'urgence'
+        ? `Nous avons une annonce importante à ne pas manquer pour développer rapidement les ventes de votre boutique :`
+        : tone === 'partenaire'
+          ? `En tant que partenaire revendeur sur Abonnements Pro, nous tenions à partager avec vous cette opportunité clé :`
+          : `Nous avons mis en place une nouveauté importante pour vous aider à vendre davantage et plus facilement :`;
+
+    const bullets = [
+      isUpdate
+        ? '⚙️ Automatisation renforcée pour une boutique encore plus fiable 24h/24'
+        : '📦 Catalogue mis à jour automatiquement toutes les heures (zéro rupture cachée)',
+      '💳 Encaissement direct via Paiement Mobile & suivi en temps réel dans votre cockpit',
+      '📣 Générateur de posts réseaux sociaux & prompts vidéos prêt à l’emploi dans votre onglet Marketing',
+    ];
+
+    const ctaText = isUpgrade
+      ? '👑 Découvrir les offres Pro'
+      : '🚀 Accéder à mon Espace Revendeur';
+    const ctaUrl = 'https://abonnementspro.com/reseller/dashboard';
+
+    return {
+      subject: subjects[variant % subjects.length],
+      body: `Bonjour {{name}},
+
+${intro}
+
+📌 **${clean}**
+
+Ce que cela change concrètement pour votre boutique :
+${bullets.join('\n')}
+
+Connectez-vous à votre tableau de bord revendeur pour en profiter dès maintenant et booster vos revenus.`,
+      ctaText,
+      ctaUrl,
+    };
+  }
+
+  // Client / Prospect target
+  const subjects = [
+    isPromo
+      ? `🔥 {{name}}, offre spéciale : ${clean.slice(0, 55)}${clean.length > 55 ? '...' : ''}`
+      : `${toneBadge}{{name}}, ne manquez pas : ${clean.slice(0, 55)}${clean.length > 55 ? '...' : ''}`,
+    `⚡ {{name}}, découvrez notre nouvelle annonce sur Abonnements Pro`,
+  ];
+
+  const intro =
+    tone === 'urgence'
+      ? `Profitez-en avant la fin de l'offre — voici ce que nous avons préparé pour vous :`
+      : `Nous avons une excellente nouvelle pour vous sur Abonnements Pro :`;
+
+  const ctaUrl = isOtp
+    ? 'https://abonnementspro.com/otp'
+    : isVip
+      ? 'https://abonnementspro.com/exclusifs'
+      : 'https://abonnementspro.com';
+
+  const ctaText = isOtp
+    ? '📲 Obtenir un numéro OTP'
+    : isVip
+      ? '👑 Voir les Offres VIP'
+      : '🚀 Profiter de l’offre maintenant';
+
+  return {
+    subject: subjects[variant % subjects.length],
+    body: `Bonjour {{name}},
+
+${intro}
+
+👉 **${clean}**
+
+Pourquoi commander sur Abonnements Pro :
+⚡ Livraison automatique en moins de 2 minutes, 24h/24 et 7j/7
+📱 Règlement simple et rapide par Paiement Mobile ou Carte
+🛡️ Accès vérifiés avec garantie et support réactif inclus
+
+Cliquez ci-dessous pour découvrir les offres disponibles dès maintenant.`,
+    ctaText,
+    ctaUrl,
+  };
+}
 
 const PRESET_TEMPLATES: Record<
   CampaignPreset,
   Array<{ subject: string; body: string; ctaText: string; ctaUrl: string }>
 > = {
+  reseller_updates: [
+    {
+      subject: '🆕 {{name}}, nouvelles améliorations disponibles sur votre boutique !',
+      body: `Bonjour {{name}},
+
+Votre plateforme Abonnements Pro vient de recevoir de nouvelles améliorations pour rendre votre boutique encore plus performante :
+
+✅ Synchronisation automatique des stocks toutes les heures (zéro commande sur produit épuisé)
+✅ Studio Contenu & Prompts Vidéos intégré dans votre onglet Marketing pour attirer plus de clients
+✅ Livraison automatique & suivi optimisés via Paiement Mobile
+
+Connectez-vous dès maintenant à votre tableau de bord pour découvrir toutes ces nouveautés.`,
+      ctaText: '🚀 Ouvrir mon Cockpit Revendeur',
+      ctaUrl: 'https://abonnementspro.com/reseller/dashboard',
+    },
+  ],
+  reseller_boost: [
+    {
+      subject: '📈 {{name}}, 3 actions simples pour doubler les ventes de votre boutique',
+      body: `Bonjour {{name}},
+
+Vous souhaitez générer plus de commandes chaque semaine sur votre boutique revendeur ?
+
+Voici les 3 leviers qui fonctionnent le mieux chez nos meilleurs partenaires :
+1️⃣ Utilisez l'onglet **Marketing → Contenus & Vidéos Pub** pour publier chaque jour un statut WhatsApp ou un Reel TikTok avec le lien direct d'un produit phare.
+2️⃣ Activez vos **Notifications Telegram** pour être alerté en direct à chaque vente.
+3️⃣ Vérifiez vos **marges** et mettez en avant les produits à livraison automatique (< 2 min).
+
+Passez à l'action dès aujourd'hui depuis votre espace revendeur !`,
+      ctaText: '📊 Aller dans mon Espace Marketing',
+      ctaUrl: 'https://abonnementspro.com/reseller/dashboard',
+    },
+  ],
+  reseller_reactivate: [
+    {
+      subject: '⚡ {{name}}, votre boutique revendeur est prête — lancez vos premières ventes !',
+      body: `Bonjour {{name}},
+
+Votre compte revendeur est déjà créé sur Abonnements Pro, et tout le catalogue (abonnements, outils IA, numéros virtuels OTP) est prêt à être vendu sous votre marque.
+
+Vous n'avez aucun stock à acheter d'avance :
+🌐 Partagez simplement le lien de votre boutique sur WhatsApp, Facebook ou TikTok
+💳 Vos clients règlent directement par Paiement Mobile
+💰 Vos bénéfices sont crédités automatiquement sur votre portefeuille
+
+Connectez-vous en 10 secondes pour personnaliser votre vitrine et encaisser vos premières commissions.`,
+      ctaText: '🔑 Me connecter à ma boutique',
+      ctaUrl: 'https://abonnementspro.com/reseller/login',
+    },
+  ],
+  reseller_upgrade_pro: [
+    {
+      subject: '👑 {{name}}, réduisez vos coûts fournisseur et connectez votre propre domaine !',
+      body: `Bonjour {{name}},
+
+Saviez-vous qu'en passant à une offre supérieure (Starter ou Pro) sur Abonnements Pro, vous augmentez immédiatement votre bénéfice net sur chaque commande ?
+
+Ce que vous débloquez :
+📉 Réduction directe sur les tarifs fournisseurs (plus de marge dans votre poche)
+🌐 Connexion de votre propre nom de domaine personnalisé (.com, .shop...)
+🎨 Accès à tous les thèmes et templates de vitrine premium
+
+Consultez les offres disponibles directement depuis votre tableau de bord.`,
+      ctaText: '👑 Voir les offres Starter & Pro',
+      ctaUrl: 'https://abonnementspro.com/reseller/dashboard',
+    },
+  ],
   promo_catalog: [
     {
       subject: '🔥 {{name}}, accédez à tous vos abonnements & outils IA à prix imbattables !',
@@ -120,6 +312,12 @@ export default function AdminEmailCampaignSection() {
   const [preset, setPreset] = useState<CampaignPreset>('promo_catalog');
   const [variantIdx, setVariantIdx] = useState<number>(0);
 
+  // Concept-based email generator state
+  const [conceptInput, setConceptInput] = useState<string>('');
+  const [conceptTarget, setConceptTarget] = useState<ConceptTarget>('resellers');
+  const [conceptTone, setConceptTone] = useState<ConceptTone>('pro');
+  const [conceptVariant, setConceptVariant] = useState<number>(0);
+
   const [subject, setSubject] = useState<string>(PRESET_TEMPLATES.promo_catalog[0].subject);
   const [bodyText, setBodyText] = useState<string>(PRESET_TEMPLATES.promo_catalog[0].body);
   const [ctaText, setCtaText] = useState<string>(PRESET_TEMPLATES.promo_catalog[0].ctaText);
@@ -190,6 +388,29 @@ export default function AdminEmailCampaignSection() {
     setBodyText(tpl.body);
     setCtaText(tpl.ctaText);
     setCtaUrl(tpl.ctaUrl);
+  };
+
+  const handleComposeFromConcept = () => {
+    if (!conceptInput.trim()) return;
+    const nextVar = conceptVariant + 1;
+    setConceptVariant(nextVar);
+    const effectiveTarget: ConceptTarget =
+      audience === 'resellers' || audience === 'active_resellers'
+        ? 'resellers'
+        : audience === 'customers'
+          ? 'customers'
+          : conceptTarget;
+
+    const generated = generateEmailFromConcept({
+      concept: conceptInput,
+      target: effectiveTarget,
+      tone: conceptTone,
+      variant: nextVar - 1,
+    });
+    setSubject(generated.subject);
+    setBodyText(generated.body);
+    setCtaText(generated.ctaText);
+    setCtaUrl(generated.ctaUrl);
   };
 
   const handleSendCampaign = async (mode: 'test' | 'send') => {
@@ -383,29 +604,113 @@ export default function AdminEmailCampaignSection() {
             </button>
           </div>
 
-          {/* Preset pills */}
-          <div className="flex flex-wrap gap-1.5">
-            {(
-              [
-                { id: 'promo_catalog', label: '🔥 Promo Catalogue' },
-                { id: 'reseller_recruit', label: '💼 Recruter Revendeurs' },
-                { id: 'otp_service', label: '📲 Service OTP SMS' },
-                { id: 'vip_exclusives', label: '👑 Offres VIP' },
-              ] as const
-            ).map((p) => (
+          {/* Concept-to-Email Smart Generator */}
+          <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-950/40 via-slate-950 to-sky-950/30 border border-purple-500/30 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-xs font-black text-purple-300 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+                <span>Proposer un e-mail depuis votre concept</span>
+              </span>
+              <div className="flex items-center gap-1.5">
+                <select
+                  value={conceptTarget}
+                  onChange={(e) => setConceptTarget(e.target.value as ConceptTarget)}
+                  className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 focus:outline-none"
+                >
+                  <option value="resellers">Cible : Revendeurs</option>
+                  <option value="customers">Cible : Clients / Prospects</option>
+                </select>
+                <select
+                  value={conceptTone}
+                  onChange={(e) => setConceptTone(e.target.value as ConceptTone)}
+                  className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-200 focus:outline-none"
+                >
+                  <option value="pro">Ton : Pro &amp; Clair</option>
+                  <option value="partenaire">Ton : Partenaire</option>
+                  <option value="urgence">Ton : Urgence / Promo</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={conceptInput}
+                onChange={(e) => setConceptInput(e.target.value)}
+                placeholder="Ex: Annoncer la synchro auto 1h et le nouveau studio vidéo pour booster les ventes..."
+                className="flex-1 px-3.5 py-2 bg-slate-950 border border-purple-500/30 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-purple-400"
+              />
               <button
-                key={p.id}
                 type="button"
-                onClick={() => handleAutoCompose(p.id, 0)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                  preset === p.id
-                    ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                    : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
-                }`}
+                onClick={handleComposeFromConcept}
+                disabled={!conceptInput.trim()}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-sky-500 hover:from-purple-400 hover:to-sky-400 text-white text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-40 transition-all shrink-0"
               >
-                {p.label}
+                <Wand2 className="w-3.5 h-3.5" />
+                <span>Proposer un e-mail</span>
               </button>
-            ))}
+            </div>
+          </div>
+
+          {/* Preset pills: Clients vs Revendeurs */}
+          <div className="space-y-2">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block mb-1">
+                Modèles dédiés aux Revendeurs :
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: 'reseller_updates', label: '🆕 Nouveautés Plateforme' },
+                    { id: 'reseller_boost', label: '📈 Booster leurs Ventes' },
+                    { id: 'reseller_reactivate', label: '⚡ Relance Inactifs' },
+                    { id: 'reseller_upgrade_pro', label: '👑 Passer Offre Pro' },
+                  ] as const
+                ).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleAutoCompose(p.id, 0)}
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                      preset === p.id
+                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                        : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-sky-400 block mb-1">
+                Modèles Clients &amp; Prospects :
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    { id: 'promo_catalog', label: '🔥 Promo Catalogue' },
+                    { id: 'reseller_recruit', label: '💼 Recruter Revendeurs' },
+                    { id: 'otp_service', label: '📲 Service OTP SMS' },
+                    { id: 'vip_exclusives', label: '👑 Offres VIP' },
+                  ] as const
+                ).map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleAutoCompose(p.id, 0)}
+                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                      preset === p.id
+                        ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                        : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className="space-y-3">
