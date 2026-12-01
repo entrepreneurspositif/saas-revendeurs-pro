@@ -432,94 +432,32 @@ export default function StorefrontPage() {
       />
       <Navbar />
 
-      {/* HERO SECTION - REFINED FINTECH & SAAS LOOK */}
-      <section className="relative overflow-hidden pt-12 sm:pt-20 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 bg-grid-pattern border-b border-slate-200 dark:border-white/[0.08]">
+      {/* HERO SECTION - COMPACT & DIRECT TO CATALOGUE */}
+      <section className="relative overflow-hidden pt-7 sm:pt-10 pb-7 sm:pb-9 px-4 sm:px-6 lg:px-8 bg-grid-pattern border-b border-slate-200 dark:border-white/[0.08]">
         {/* Soft Radial Ambient Lighting */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[360px] bg-gradient-to-b from-sky-500/15 via-indigo-500/10 to-transparent blur-3xl pointer-events-none -z-10" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[240px] bg-gradient-to-b from-sky-500/15 via-indigo-500/10 to-transparent blur-3xl pointer-events-none -z-10" />
 
-        <div className="max-w-6xl mx-auto flex flex-col items-center text-center space-y-7 relative z-10">
-          
-          {/* Verified Official Supplier Pill */}
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-            <span className="text-slate-900 dark:text-white font-bold">Grossiste & Distributeur Officiel</span>
-            <span className="text-slate-400 dark:text-slate-500">•</span>
-            <span className="text-sky-600 dark:text-sky-400 font-medium">+15 000 Commandes Validées</span>
-          </div>
+        <div className="max-w-5xl mx-auto flex flex-col items-center text-center space-y-4 relative z-10">
+          {/* Compact Headline */}
+          <div className="space-y-2 max-w-3xl">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/80 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.1] text-[11px] font-semibold text-slate-700 dark:text-slate-300 shadow-sm backdrop-blur-md">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+              <span className="text-slate-900 dark:text-white font-bold">Abonnements &amp; Licences Pro</span>
+              <span className="text-slate-400">•</span>
+              <span className="text-sky-600 dark:text-sky-400 font-medium">Livraison &lt; 2 min</span>
+            </div>
 
-          {/* Master Headline */}
-          <div className="space-y-3 max-w-4xl">
-            <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.12]">
-              Abonnements & Licences Numériques au{' '}
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+              Vos Abonnements au{' '}
               <span className="gradient-accent">Tarif Grossiste Direct</span>
             </h1>
-            <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed font-normal">
-              Économisez jusqu&apos;à 70% sur vos accès Netflix, ChatGPT Plus, Canva Pro, Spotify, outils d&apos;IA et licences logicielles. 
-              Livraison automatisée en moins de 2 minutes avec <strong className="text-slate-900 dark:text-white font-semibold">Assistance & Remplacement Garanti</strong>.
+            <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-xl mx-auto">
+              IA, Streaming &amp; Licences garanties — Paiement Mobile instantané 24/7.
             </p>
           </div>
 
-          {/* In-Hero Quick Search Bar */}
-          <div className="w-full max-w-xl">
-            <div className="relative group">
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-sky-500 to-indigo-600 rounded-2xl opacity-20 group-hover:opacity-40 transition-all blur-sm" />
-              <div className="relative bg-white dark:bg-[#0c1222] border border-slate-200 dark:border-white/[0.12] rounded-2xl p-1.5 flex items-center shadow-xl">
-                <Search className="w-5 h-5 text-slate-400 ml-3 shrink-0" />
-                <input
-                  type="text"
-                  placeholder="Rechercher : Netflix, ChatGPT, Canva, Spotify, Windows..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-transparent px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
-                />
-                {searchQuery ? (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-white mr-1"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                ) : (
-                  <a
-                    href="#catalogue"
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-xs shrink-0 flex items-center space-x-1 shadow-md shadow-sky-500/20"
-                  >
-                    <span>Explorer</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Quick Keyword Pills */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 pt-3 text-[11px] text-slate-500 dark:text-slate-400">
-              <span className="font-semibold text-slate-600 dark:text-slate-500 mr-1">Populaire :</span>
-              {['Netflix', 'ChatGPT Plus', 'Canva Pro', 'Spotify', 'Windows 11', 'Numéros OTP'].map((kw) => (
-                <button
-                  key={kw}
-                  onClick={() => {
-                    setSearchQuery(kw);
-                    const el = document.getElementById('catalogue');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.06] text-slate-700 dark:text-slate-300 font-medium transition-all shadow-sm dark:shadow-none"
-                >
-                  {kw}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Action CTAs */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#catalogue"
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center space-x-2 shadow-lg shadow-sky-500/20 transition-all hover:scale-[1.02]"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>Voir le Catalogue Complet</span>
-            </a>
-
+          {/* Action CTAs + Compact Trust Badges */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
             <button
               onClick={() => {
                 setShowLookupModal(true);
@@ -527,98 +465,50 @@ export default function StorefrontPage() {
                 setLookupError(null);
                 setLookupTicketCode('');
               }}
-              className="px-5 py-3 rounded-xl bg-white dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.09] border border-slate-200 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs sm:text-sm flex items-center space-x-2 transition-all shadow-sm dark:shadow-none"
+              className="px-4 py-2.5 rounded-xl bg-white dark:bg-white/[0.05] hover:bg-slate-100 dark:hover:bg-white/[0.09] border border-slate-200 dark:border-white/[0.1] text-slate-800 dark:text-white font-bold text-xs flex items-center space-x-2 transition-all shadow-sm dark:shadow-none"
             >
               <Ticket className="w-4 h-4 text-sky-500 dark:text-sky-400" />
-              <span>Suivre ma Commande (Code Ticket)</span>
+              <span>Suivre ma Commande</span>
             </button>
 
             <Link
               href="/reseller/register"
-              className="px-4 py-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-bold text-xs sm:text-sm flex items-center space-x-1.5 transition-all"
+              className="px-4 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-bold text-xs flex items-center space-x-1.5 transition-all"
             >
               <Store className="w-4 h-4" />
               <span>Devenir Revendeur SaaS</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-        </div>
-      </section>
 
-      {/* TRUST & KEY METRICS STRIP */}
-      <section className="border-b border-slate-200 dark:border-white/[0.08] bg-white/70 dark:bg-[#090e1a]/80 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.06] flex items-center space-x-3.5 shadow-sm dark:shadow-none">
-              <div className="w-11 h-11 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center shrink-0">
-                <Zap className="w-5 h-5 text-sky-500 dark:text-sky-400" />
-              </div>
-              <div>
-                <span className="block text-slate-900 dark:text-white font-black text-base sm:text-lg tracking-tight">&lt; 2 Minutes</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Livraison automatique par Ticket</span>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.06] flex items-center space-x-3.5 shadow-sm dark:shadow-none">
-              <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
-              </div>
-              <div>
-                <span className="block text-slate-900 dark:text-white font-black text-base sm:text-lg tracking-tight">Garantie & Remplacement</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Remplacement ou réactivation immédiate</span>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.06] flex items-center space-x-3.5 shadow-sm dark:shadow-none">
-              <div className="w-11 h-11 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0">
-                <Lock className="w-5 h-5 text-purple-500 dark:text-purple-400" />
-              </div>
-              <div>
-                <span className="block text-slate-900 dark:text-white font-black text-base sm:text-lg tracking-tight">100% Sécurisé</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Wave, MTN, Orange, Moov, USDT</span>
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/[0.06] flex items-center space-x-3.5 shadow-sm dark:shadow-none">
-              <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
-                <Star className="w-5 h-5 text-amber-400 fill-amber-400" />
-              </div>
-              <div>
-                <span className="block text-slate-900 dark:text-white font-black text-base sm:text-lg tracking-tight">4.9 / 5 Étoiles</span>
-                <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Avis vérifiés de nos clients réguliers</span>
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+            <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-sky-400" /> Livraison Auto</span>
+            <span className="flex items-center gap-1"><ShieldCheck className="w-3 h-3 text-emerald-400" /> Garantie &amp; Remplacement</span>
+            <span className="flex items-center gap-1"><Lock className="w-3 h-3 text-purple-400" /> Wave, MTN, Orange, Moov</span>
+            <span className="flex items-center gap-1"><Star className="w-3 h-3 text-amber-400 fill-amber-400" /> 4.9 / 5</span>
           </div>
         </div>
       </section>
 
       {/* CATALOGUE SECTION */}
-      <main id="catalogue" className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
+      <main id="catalogue" className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
         
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-white/[0.08] pb-6">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center space-x-1.5 text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Boutique Grossiste Officielle</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Abonnements & Licences en Direct
+        {/* Compact Section Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="w-4 h-4 text-sky-500 dark:text-sky-400 shrink-0" />
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              Catalogue en Direct
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl">
-              Choisissez votre formule. Les accès sont vérifiés avant chaque livraison pour garantir 100% de fiabilité.
-            </p>
           </div>
 
-          <div className="flex items-center space-x-2 shrink-0">
-            <button
-              onClick={fetchProducts}
-              className="px-3.5 py-2 rounded-xl bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-bold flex items-center space-x-1.5 transition-all shadow-sm dark:shadow-none"
-            >
-              <RefreshCcw className="w-3.5 h-3.5 text-slate-400" />
-              <span>Rafraîchir les Stocks</span>
-            </button>
-          </div>
+          <button
+            onClick={fetchProducts}
+            className="px-3 py-1.5 rounded-xl bg-white dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-bold flex items-center space-x-1.5 transition-all shadow-sm dark:shadow-none self-start sm:self-auto"
+          >
+            <RefreshCcw className="w-3.5 h-3.5 text-slate-400" />
+            <span>Rafraîchir</span>
+          </button>
         </div>
 
         {/* Category Pills Navigation */}
@@ -634,7 +524,7 @@ export default function StorefrontPage() {
                     setSelectedCategory(cat.name);
                     setCurrentPage(1);
                   }}
-                  className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center space-x-2 whitespace-nowrap transition-all ${
+                  className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center space-x-2 whitespace-nowrap transition-all ${
                     isSelected
                       ? 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-sky-500/20 font-black'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.04]'
@@ -648,8 +538,49 @@ export default function StorefrontPage() {
           </div>
         </div>
 
-        {/* Filter Toolbar: Search, Stock Filter, Sort */}
-        <div className="bg-white dark:bg-white/[0.02] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/[0.06] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 shadow-sm">
+        {/* Search Bar + Filter Toolbar RIGHT ABOVE PRODUCTS */}
+        <div className="bg-white dark:bg-white/[0.02] p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-white/[0.06] space-y-3 shadow-sm">
+          {/* Search Input Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Rechercher un produit : Netflix, ChatGPT, Canva, Spotify, Windows..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-[#0c1222] border border-slate-200 dark:border-white/[0.1] rounded-xl pl-10 pr-9 py-2.5 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-sky-500"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-white absolute right-2.5 top-1/2 -translate-y-1/2"
+                  title="Effacer la recherche"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              {['Netflix', 'ChatGPT', 'Canva', 'Spotify', 'Windows'].map((kw) => (
+                <button
+                  key={kw}
+                  onClick={() => setSearchQuery(searchQuery === kw ? '' : kw)}
+                  className={`px-2.5 py-1.5 rounded-lg border font-semibold transition-all ${
+                    searchQuery.toLowerCase() === kw.toLowerCase()
+                      ? 'bg-sky-500/20 border-sky-500/40 text-sky-400'
+                      : 'bg-slate-50 dark:bg-white/[0.04] hover:bg-slate-100 dark:hover:bg-white/[0.08] border-slate-200 dark:border-white/[0.06] text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {kw}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Stock, Sort & Count Row */}
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-white/[0.05]">
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Stock Availability Toggle */}
             <div className="flex items-center space-x-1 bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] rounded-xl p-1">
@@ -710,6 +641,7 @@ export default function StorefrontPage() {
                 <option value={36} className="bg-white text-slate-900 dark:bg-[#0c1222] dark:text-white">36</option>
               </select>
             </div>
+          </div>
           </div>
         </div>
 
