@@ -26,6 +26,7 @@ import {
   Mail,
   Search,
   Filter,
+  Trash2,
 } from 'lucide-react';
 import { SAAS_AVAILABLE_FEATURES, SaasFeatureDefinition, calculateSaasPrices } from '@/lib/saasPricingHelper';
 import AdminResellerSupportSection from '@/components/AdminResellerSupportSection';
@@ -189,6 +190,29 @@ export default function AdminSaasSection() {
       setSaveErrorMsg(err.message);
     } finally {
       setSavingPlans(false);
+    }
+  };
+
+  // Delete reseller store completely
+  const handleDeleteReseller = async (reseller: any) => {
+    const confirmed = window.confirm(
+      `⚠️ SUPPRESSION DÉFINITIVE\n\nVoulez-vous vraiment supprimer complètement la boutique "${reseller.storeName || reseller.name}" (${reseller.subdomain}.abonnementspro.com / ${reseller.email}) ?\n\nCette action est irréversible et supprimera le compte revendeur, son sous-domaine, ses tarifs personnalisés, ses statistiques et ses demandes de retrait.`
+    );
+    if (!confirmed) return;
+
+    try {
+      const res = await fetch(`/api/saas/resellers?id=${encodeURIComponent(reseller.id)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Erreur lors de la suppression');
+      }
+      setResellers((prev) => prev.filter((item) => item.id !== reseller.id));
+      setSaveSuccessMsg(data.message || 'Boutique supprimée définitivement.');
+      setTimeout(() => setSaveSuccessMsg(null), 4000);
+    } catch (err: any) {
+      setSaveErrorMsg(err.message || 'Impossible de supprimer cette boutique');
     }
   };
 
@@ -756,6 +780,15 @@ export default function AdminSaasSection() {
                               <ExternalLink className="w-3 h-3" />
                               <span>Visiter</span>
                             </a>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteReseller(r)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 font-bold text-[11px] transition-all"
+                              title="Supprimer complètement cette boutique"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Supprimer</span>
+                            </button>
                           </div>
                         </td>
                       </tr>

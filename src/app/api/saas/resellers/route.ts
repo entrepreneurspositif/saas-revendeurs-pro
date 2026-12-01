@@ -130,3 +130,40 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ success: false, message: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const authError = requireAdmin(req);
+    if (authError) return authError;
+
+    const { searchParams } = new URL(req.url);
+    const queryId = searchParams.get('id')?.trim();
+    const body = await req.json().catch(() => ({}));
+    const id = queryId || body?.id;
+
+    if (!id) {
+      return NextResponse.json({ success: false, message: 'ID revendeur requis' }, { status: 400 });
+    }
+
+    const existing = await prisma.tenant.findUnique({
+      where: { id },
+      select: { id: true, name: true, subdomain: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ success: false, message: 'Boutique introuvable' }, { status: 404 });
+    }
+
+    await prisma.tenant.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({
+      success: true,
+      message: `La boutique "${existing.name}" (${existing.subdomain}) a été supprimée définitivement.`,
+    });
+  } catch (error: any) {
+    console.error('Error deleting reseller:', error);
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
+}
