@@ -2509,15 +2509,15 @@ export default function ResellerDashboardPage() {
                     </button>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
+                  <div className="overflow-x-auto custom-scrollbar">
+                    <table className="w-full min-w-[580px] text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-800 text-[10px] font-bold uppercase text-slate-400">
-                          <th className="pb-2.5">Ticket</th>
-                          <th className="pb-2.5">Article</th>
-                          <th className="pb-2.5">Client</th>
-                          <th className="pb-2.5">Prix</th>
-                          <th className="pb-2.5 text-emerald-400">Bénéfice</th>
+                        <tr className="border-b border-slate-800 text-[10px] font-bold uppercase text-slate-400 whitespace-nowrap">
+                          <th className="pb-2.5 pr-3">Ticket</th>
+                          <th className="pb-2.5 pr-3">Article</th>
+                          <th className="pb-2.5 pr-3">Client</th>
+                          <th className="pb-2.5 pr-3">Prix</th>
+                          <th className="pb-2.5 pr-3 text-emerald-400">Bénéfice</th>
                           <th className="pb-2.5">Statut</th>
                         </tr>
                       </thead>
@@ -2875,10 +2875,10 @@ export default function ResellerDashboardPage() {
               </div>
             ) : (
               <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="overflow-x-auto custom-scrollbar">
+                  <table className="w-full min-w-[840px] text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-slate-800 bg-slate-950/70 text-slate-400 font-bold uppercase text-[10px] tracking-wider">
+                      <tr className="border-b border-slate-800 bg-slate-950/70 text-slate-400 font-bold uppercase text-[10px] tracking-wider whitespace-nowrap">
                         <th className="py-3 px-3 w-10 text-center">
                           <input
                             type="checkbox"
@@ -2890,11 +2890,11 @@ export default function ResellerDashboardPage() {
                         </th>
                         <th className="py-3 px-4">Article</th>
                         <th className="py-3 px-3">Catégorie</th>
-                        <th className="py-3 px-3">Prix Public Base</th>
-                        <th className="py-3 px-3 text-sky-400">Votre Prix Achat Grossiste (Remise Plan {currentPlan?.name})</th>
-                        <th className="py-3 px-3 text-amber-400">Votre Prix Vente Client</th>
-                        <th className="py-3 px-3 text-emerald-400">Votre Marge Nette</th>
-                        <th className="py-3 px-3 text-center">Affiché Vitrine</th>
+                        <th className="py-3 px-3">Prix Public</th>
+                        <th className="py-3 px-3 text-sky-400">Achat Grossiste ({currentPlan?.name})</th>
+                        <th className="py-3 px-3 text-amber-400">Prix Vente Client</th>
+                        <th className="py-3 px-3 text-emerald-400">Marge Nette</th>
+                        <th className="py-3 px-3 text-center">Vitrine</th>
                         <th className="py-3 px-4 text-right">Action</th>
                       </tr>
                     </thead>
@@ -3318,17 +3318,17 @@ export default function ResellerDashboardPage() {
                   </div>
                 ) : (
                   <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xs">
+                    <div className="overflow-x-auto custom-scrollbar">
+                      <table className="w-full min-w-[820px] text-left border-collapse text-xs">
                         <thead>
-                          <tr className="border-b border-slate-800 bg-slate-950/70 text-slate-400 font-bold uppercase text-[10px] tracking-wider">
+                          <tr className="border-b border-slate-800 bg-slate-950/70 text-slate-400 font-bold uppercase text-[10px] tracking-wider whitespace-nowrap">
                             <th className="py-3 px-4">Service OTP</th>
                             <th className="py-3 px-3">Catégorie</th>
-                            <th className="py-3 px-3">Prix Public Base</th>
-                            <th className="py-3 px-3 text-sky-400">Votre Prix Achat Grossiste (Remise Plan {currentPlan?.name})</th>
-                            <th className="py-3 px-3 text-amber-400">Votre Prix Vente Client</th>
-                            <th className="py-3 px-3 text-emerald-400">Votre Marge Nette</th>
-                            <th className="py-3 px-3 text-center">Affiché Vitrine</th>
+                            <th className="py-3 px-3">Prix Public</th>
+                            <th className="py-3 px-3 text-sky-400">Achat Grossiste ({currentPlan?.name})</th>
+                            <th className="py-3 px-3 text-amber-400">Prix Vente Client</th>
+                            <th className="py-3 px-3 text-emerald-400">Marge Nette</th>
+                            <th className="py-3 px-3 text-center">Vitrine</th>
                             <th className="py-3 px-3 text-center">Portée</th>
                             <th className="py-3 px-4 text-right">Action</th>
                           </tr>
@@ -4998,18 +4998,18 @@ export default function ResellerDashboardPage() {
               </div>
             ) : (
               <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="overflow-x-auto custom-scrollbar">
+                  <table className="w-full min-w-[780px] text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-slate-800 bg-slate-950/70 text-slate-400 font-bold uppercase text-[10px] tracking-wider">
+                      <tr className="border-b border-slate-800 bg-slate-950/70 text-slate-400 font-bold uppercase text-[10px] tracking-wider whitespace-nowrap">
                         <th className="py-3 px-4">Ticket</th>
                         <th className="py-3 px-3">Article / Service</th>
                         <th className="py-3 px-3">Client</th>
                         <th className="py-3 px-3">Montant Client</th>
-                        <th className="py-3 px-3 text-emerald-400">Votre Bénéfice Net</th>
+                        <th className="py-3 px-3 text-emerald-400">Bénéfice Net</th>
                         <th className="py-3 px-3">Statut</th>
                         <th className="py-3 px-3">Date</th>
-                        <th className="py-3 px-4 text-right">Action / Validation</th>
+                        <th className="py-3 px-4 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60">
@@ -5443,13 +5443,13 @@ export default function ResellerDashboardPage() {
                   Aucune demande de retrait effectuée pour le moment.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-xs">
+                <div className="overflow-x-auto custom-scrollbar">
+                  <table className="w-full min-w-[640px] text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-slate-800 text-[10px] font-black uppercase text-slate-400">
-                        <th className="py-3 px-3">Référence & Date</th>
+                      <tr className="border-b border-slate-800 text-[10px] font-black uppercase text-slate-400 whitespace-nowrap">
+                        <th className="py-3 px-3">Référence &amp; Date</th>
                         <th className="py-3 px-3">Montant</th>
-                        <th className="py-3 px-3">Moyen & Coordonnées</th>
+                        <th className="py-3 px-3">Moyen &amp; Coordonnées</th>
                         <th className="py-3 px-3">Statut</th>
                         <th className="py-3 px-3">Note / Preuve Admin</th>
                       </tr>
@@ -5758,68 +5758,70 @@ export default function ResellerDashboardPage() {
         {activeTab === 'marketing' && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Header & Sub-tab switcher */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-3xl bg-slate-900/80 border border-slate-800">
-              <div>
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-4 sm:p-6 rounded-3xl bg-slate-900/80 border border-slate-800">
+              <div className="min-w-0">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20 mb-2">
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>Croissance & Analyse d'Audience</span>
+                  <Share2 className="w-3.5 h-3.5 shrink-0" />
+                  <span>Croissance &amp; Analyse d&apos;Audience</span>
                 </div>
-                <h2 className="text-xl font-black text-white">Centre Marketing, Pixels & Analyse du Trafic</h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Mesurez l'audience de votre vitrine, intégrez vos balises de tracking publicitaire et engagez vos acheteurs.
+                <h2 className="text-lg sm:text-xl font-black text-white leading-snug">
+                  Centre Marketing, Pixels &amp; Analyse du Trafic
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                  Mesurez l&apos;audience de votre vitrine, intégrez vos balises de tracking publicitaire et engagez vos acheteurs.
                 </p>
               </div>
 
               {/* Sub-tabs buttons */}
-              <div className="flex flex-wrap items-center gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 shrink-0">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 w-full lg:w-auto">
                 <button
                   onClick={() => setMarketingSubTab('analytics')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+                  className={`px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all min-w-0 ${
                     marketingSubTab === 'analytics'
                       ? 'bg-sky-500 text-white shadow-md'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <BarChart3 className="w-4 h-4" />
-                  <span>Statistiques & Visites</span>
+                  <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <span className="truncate">Statistiques</span>
                 </button>
 
                 <button
                   onClick={() => setMarketingSubTab('content')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+                  className={`px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all min-w-0 ${
                     marketingSubTab === 'content'
                       ? 'bg-gradient-to-r from-purple-500 to-sky-500 text-white shadow-md'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Contenus &amp; Vidéos Pub</span>
+                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <span className="truncate">Contenus Pub</span>
                 </button>
 
                 <button
                   onClick={() => setMarketingSubTab('pixels')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+                  className={`px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all min-w-0 ${
                     marketingSubTab === 'pixels'
                       ? 'bg-sky-500 text-white shadow-md'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Pixels & Communication</span>
+                  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                  <span className="truncate">Pixels &amp; Com</span>
                 </button>
 
                 <button
                   onClick={() => setMarketingSubTab('telegram')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
+                  className={`px-3 py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center sm:justify-start gap-1.5 transition-all min-w-0 ${
                     marketingSubTab === 'telegram'
                       ? 'bg-sky-500 text-white shadow-md'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <Send className="w-4 h-4 text-sky-400" />
-                  <span>Notifications Telegram</span>
+                  <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 shrink-0" />
+                  <span className="truncate">Telegram</span>
                   {telegramSettings.enabled && (
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                   )}
                 </button>
               </div>
@@ -5831,14 +5833,17 @@ export default function ResellerDashboardPage() {
             {marketingSubTab === 'analytics' && (
               <div className="space-y-6">
                 {/* Refresh Header */}
-                <div className="flex items-center justify-between">
-                  <div className="text-xs text-slate-400">
-                    Données consolidées de votre boutique publique <span className="font-mono text-sky-400 font-bold">{reseller?.subdomain}.abonnementspro.com</span>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="text-xs text-slate-400 min-w-0 break-words">
+                    Données consolidées de votre boutique publique{' '}
+                    <span className="font-mono text-sky-400 font-bold break-all">
+                      {reseller?.subdomain}.abonnementspro.com
+                    </span>
                   </div>
                   <button
                     onClick={fetchAnalytics}
                     disabled={loadingAnalytics}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-bold flex items-center gap-1.5 transition-all"
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-bold flex items-center gap-1.5 transition-all self-start sm:self-auto shrink-0"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${loadingAnalytics ? 'animate-spin' : ''}`} />
                     <span>Actualiser</span>
@@ -6149,15 +6154,15 @@ export default function ResellerDashboardPage() {
                 )}
 
                 {/* Card 1: Advertising Tracking Pixels */}
-                <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-5">
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                    <div className="flex items-center gap-2">
-                      <Share2 className="w-4 h-4 text-sky-400" />
-                      <h3 className="text-sm font-black text-white uppercase tracking-wider">
+                <div className="p-4 sm:p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Share2 className="w-4 h-4 text-sky-400 shrink-0" />
+                      <h3 className="text-sm font-black text-white uppercase tracking-wider truncate">
                         Pixels de Traçage Publicitaire
                       </h3>
                     </div>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-slate-400 break-words">
                       Événements suivis : PageView, ViewContent, Purchase
                     </span>
                   </div>
@@ -6166,15 +6171,15 @@ export default function ResellerDashboardPage() {
                     Ajoutez vos identifiants de pixels marketing. Les scripts officiels seront automatiquement injectés sur votre vitrine publique pour mesurer les conversions de vos publicités et optimiser votre retargeting.
                   </p>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 pt-2">
                     {/* Meta / Facebook Pixel */}
-                    <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-slate-200">
-                          Meta (Facebook / Instagram) Pixel
+                    <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 space-y-3 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-bold text-slate-200 min-w-0 truncate">
+                          Meta (Facebook / IG) Pixel
                         </label>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                             marketingSettings.facebookPixelId
                               ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                               : 'bg-slate-800 text-slate-500'
@@ -6198,13 +6203,13 @@ export default function ResellerDashboardPage() {
                     </div>
 
                     {/* TikTok Pixel */}
-                    <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-slate-200">
+                    <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 space-y-3 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-bold text-slate-200 min-w-0 truncate">
                           TikTok Pixel ID
                         </label>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                             marketingSettings.tiktokPixelId
                               ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                               : 'bg-slate-800 text-slate-500'
@@ -6228,13 +6233,13 @@ export default function ResellerDashboardPage() {
                     </div>
 
                     {/* Google Analytics 4 */}
-                    <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-slate-200">
+                    <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800/80 space-y-3 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-xs font-bold text-slate-200 min-w-0 truncate">
                           Google Analytics (GA4 / GTM)
                         </label>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
                             marketingSettings.googleAnalyticsId
                               ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                               : 'bg-slate-800 text-slate-500'
