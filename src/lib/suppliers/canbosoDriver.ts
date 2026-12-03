@@ -6,8 +6,10 @@ export class CanbosoDriver implements ISupplierDriver {
   private apiKey: string;
 
   constructor(apiUrl: string, apiKey: string) {
-    this.apiUrl = apiUrl.replace(/\/+$/, '');
-    this.apiKey = apiKey;
+    let cleanUrl = (apiUrl || '').trim().replace(/\/+$/, '');
+    cleanUrl = cleanUrl.replace(/\/api\/v2(\/telegram-buyer)?$/i, '');
+    this.apiUrl = cleanUrl || 'https://canboso.com';
+    this.apiKey = (apiKey || '').trim();
     try {
       dns.setDefaultResultOrder('ipv4first');
     } catch (e) {}
@@ -78,9 +80,19 @@ export class CanbosoDriver implements ISupplierDriver {
 
       if (res.ok) {
         const data = await res.json();
-        if (data && (data.balanceUsd !== undefined || data.balance !== undefined)) {
-          return Number(data.balanceUsd ?? data.balance ?? 0);
+        const rawBalance =
+          data?.balanceUsd ??
+          data?.balance_usd ??
+          data?.balance ??
+          data?.data?.balanceUsd ??
+          data?.data?.balance ??
+          data?.wallet;
+        if (rawBalance !== undefined && !isNaN(Number(rawBalance))) {
+          return Number(rawBalance);
         }
+      } else {
+        const errText = await res.text().catch(() => '');
+        console.warn(`Canboso fetchBalance HTTP ${res.status}:`, errText.slice(0, 200));
       }
       return 0;
     } catch (error) {

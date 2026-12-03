@@ -863,6 +863,7 @@ export default function AdminDashboardPage() {
 
   // Testing Supplier state
   const [testingSupplierId, setTestingSupplierId] = useState<string | null>(null);
+  const [refreshingAllSuppliers, setRefreshingAllSuppliers] = useState<boolean>(false);
   const [testResult, setTestResult] = useState<{ id: string; message: string; success: boolean } | null>(null);
 
   const checkAuth = async () => {
@@ -1570,6 +1571,11 @@ export default function AdminDashboardPage() {
         message: data.message,
         success: data.success,
       });
+      if (data.success && data.balance !== undefined) {
+        setTopupSupplierModal((prev: any) =>
+          prev && prev.id === supplierId ? { ...prev, balance: data.balance } : prev
+        );
+      }
       fetchAdminData();
     } catch (e: any) {
       setTestResult({
@@ -1579,6 +1585,24 @@ export default function AdminDashboardPage() {
       });
     } finally {
       setTestingSupplierId(null);
+    }
+  };
+
+  const handleRefreshAllSuppliers = async () => {
+    setRefreshingAllSuppliers(true);
+    try {
+      await Promise.all(
+        suppliers.map((s) =>
+          fetch('/api/suppliers/test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ supplierId: s.id }),
+          }).catch(() => null)
+        )
+      );
+      await fetchAdminData();
+    } finally {
+      setRefreshingAllSuppliers(false);
     }
   };
 
@@ -3865,14 +3889,71 @@ export default function AdminDashboardPage() {
                 </p>
               </div>
 
-              <button
-                onClick={() => setShowAddSupplierModal(true)}
-                className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center space-x-2 shadow-lg shadow-indigo-500/20"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Ajouter un Fournisseur</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  onClick={handleRefreshAllSuppliers}
+                  disabled={refreshingAllSuppliers || suppliers.length === 0}
+                  className="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-sky-300 font-extrabold text-xs flex items-center space-x-2 border border-slate-700 transition-colors"
+                >
+                  <RefreshCcw className={`w-4 h-4 ${refreshingAllSuppliers ? 'animate-spin' : ''}`} />
+                  <span>{refreshingAllSuppliers ? 'Actualisation...' : 'Actualiser Tous les Soldes'}</span>
+                </button>
+
+                <button
+                  onClick={() => setShowAddSupplierModal(true)}
+                  className="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs flex items-center space-x-2 shadow-lg shadow-indigo-500/20"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Ajouter un Fournisseur</span>
+                </button>
+              </div>
             </div>
+
+            {/* Combined Balances Summary */}
+            {(() => {
+              const totalSuppliersBalance = suppliers.reduce((sum, s) => sum + Number(s.balance || 0), 0);
+              const otpBal = onlineSimBalance ?? 0;
+              const grandTotalBalance = totalSuppliersBalance + otpBal;
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="glass-panel p-5 rounded-3xl border border-slate-800 space-y-1">
+                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                      Total Soldes Fournisseurs ({suppliers.length})
+                    </span>
+                    <div className="text-2xl font-black text-sky-400 font-mono pt-1">
+                      ${totalSuppliersBalance.toFixed(2)} USD
+                    </div>
+                    <span className="text-[10px] text-slate-500 font-bold block">
+                      Cumul de toutes les plateformes produits
+                    </span>
+                  </div>
+
+                  <div className="glass-panel p-5 rounded-3xl border border-slate-800 space-y-1">
+                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                      Solde Plateforme OTP (OnlineSIM)
+                    </span>
+                    <div className="text-2xl font-black text-indigo-400 font-mono pt-1">
+                      {onlineSimBalance !== null ? `$${onlineSimBalance.toFixed(2)} USD` : 'Non chargé'}
+                    </div>
+                    <span className="text-[10px] text-slate-500 font-bold block">
+                      Solde API numéros virtuels OTP
+                    </span>
+                  </div>
+
+                  <div className="glass-panel p-5 rounded-3xl border border-emerald-500/30 bg-emerald-500/[0.04] space-y-1">
+                    <span className="text-[10px] font-black uppercase text-emerald-400 tracking-wider">
+                      Total Global Réuni (Fournisseurs + OTP)
+                    </span>
+                    <div className="text-2xl font-black text-emerald-400 font-mono pt-1">
+                      ${grandTotalBalance.toFixed(2)} USD
+                    </div>
+                    <span className="text-[10px] text-slate-400 font-bold block">
+                      Trésorerie API totale disponible
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {suppliers.map((supp) => (
