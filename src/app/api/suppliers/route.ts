@@ -143,3 +143,56 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ success: false, message: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(req: NextRequest) {
+  const unauthorized = requireAdmin(req);
+  if (unauthorized) return unauthorized;
+
+  try {
+    const { searchParams } = new URL(req.url);
+    let id = searchParams.get('id');
+
+    if (!id) {
+      const body = await req.json().catch(() => ({}));
+      id = body?.id;
+    }
+
+    if (!id) {
+      return NextResponse.json({ success: false, message: 'ID Fournisseur requis' }, { status: 400 });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      const spList = await tx.supplierProduct.findMany({
+        where: { supplierId: id! },
+        select: { id: true },
+      });
+      const spIds = spList.map((sp) => sp.id);
+
+      await tx.product.updateMany({
+        where: {
+          OR: [
+            { activeSupplierId: id! },
+            ...(spIds.length > 0 ? [{ activeSupplierProductId: { in: spIds } }] : []),
+          ],
+        },
+        data: {
+          activeSupplierId: null,
+          activeSupplierProductId: null,
+        },
+      });
+
+      await tx.order.updateMany({
+        where: { supplierId: id! },
+        data: { supplierId: null },
+      });
+
+      await tx.supplier.delete({
+        where: { id: id! },
+      });
+    });
+
+    return NextResponse.json({ success: true, message: 'Fournisseur supprimé avec succès.' });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, message: error.message }, { status: 500 });
+  }
+}

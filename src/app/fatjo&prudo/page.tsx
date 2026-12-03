@@ -863,6 +863,7 @@ export default function AdminDashboardPage() {
 
   // Testing Supplier state
   const [testingSupplierId, setTestingSupplierId] = useState<string | null>(null);
+  const [deletingSupplierId, setDeletingSupplierId] = useState<string | null>(null);
   const [refreshingAllSuppliers, setRefreshingAllSuppliers] = useState<boolean>(false);
   const [testResult, setTestResult] = useState<{ id: string; message: string; success: boolean } | null>(null);
 
@@ -1603,6 +1604,26 @@ export default function AdminDashboardPage() {
       await fetchAdminData();
     } finally {
       setRefreshingAllSuppliers(false);
+    }
+  };
+
+  const handleDeleteSupplier = async (supp: any) => {
+    if (!confirm(`Supprimer définitivement le fournisseur "${supp.name}" et ses offres synchronisées ?`)) return;
+    setDeletingSupplierId(supp.id);
+    try {
+      const res = await fetch(`/api/suppliers?id=${encodeURIComponent(supp.id)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (data.success) {
+        await fetchAdminData();
+      } else {
+        alert(data.message || 'Erreur lors de la suppression du fournisseur');
+      }
+    } catch (e: any) {
+      alert(e.message || 'Erreur réseau');
+    } finally {
+      setDeletingSupplierId(null);
     }
   };
 
@@ -4053,12 +4074,24 @@ export default function AdminDashboardPage() {
                       </button>
                     </div>
 
-                    <button
-                      onClick={handleSyncCatalog}
-                      className="text-xs text-sky-400 hover:underline font-bold"
-                    >
-                      Synchroniser Produits
-                    </button>
+                    <div className="flex items-center space-x-3">
+                      <button
+                        onClick={handleSyncCatalog}
+                        className="text-xs text-sky-400 hover:underline font-bold"
+                      >
+                        Synchroniser Produits
+                      </button>
+
+                      <button
+                        onClick={() => handleDeleteSupplier(supp)}
+                        disabled={deletingSupplierId === supp.id}
+                        className="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-bold flex items-center space-x-1 transition-colors disabled:opacity-50"
+                        title="Supprimer ce fournisseur"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{deletingSupplierId === supp.id ? '...' : 'Supprimer'}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
