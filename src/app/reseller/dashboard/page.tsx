@@ -1867,37 +1867,38 @@ export default function ResellerDashboardPage() {
   const CurrentTabIcon = currentTabMeta.icon;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-sky-500 selection:text-white pb-20 lg:pb-0">
-      {/* Top Header - Executive SaaS Design */}
-      <header className="sticky top-0 z-40 bg-slate-900/95 border-b border-slate-800 backdrop-blur-xl shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-sky-500 selection:text-white pb-24 lg:pb-6 overflow-x-clip">
+      {/* Top Header - Ergonomic & Responsive */}
+      <header className="sticky top-0 z-40 bg-slate-900/95 border-b border-slate-800/90 backdrop-blur-xl shadow-lg">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Mobile Menu Button + Brand & Subdomain */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             {/* Hamburger button for mobile */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition-all shrink-0"
+              className="lg:hidden p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 btn-tactile shrink-0"
               title="Ouvrir le menu de navigation"
+              aria-label="Ouvrir le menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-sky-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white font-black text-base shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-sky-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white font-black text-sm sm:text-base shrink-0">
               {reseller?.storeName ? reseller.storeName.charAt(0).toUpperCase() : 'R'}
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-black text-white text-sm sm:text-base tracking-tight truncate">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="font-black text-white text-xs sm:text-base tracking-tight truncate">
                   {reseller?.storeName || 'Ma Boutique'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   En ligne
                 </span>
                 <button
                   onClick={() => switchTab('subscription')}
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all hover:scale-105 ${
+                  className={`hidden md:inline-flex px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider transition-all hover:scale-105 shrink-0 ${
                     currentPlan?.id === 'pro'
                       ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
                       : currentPlan?.id === 'starter'
@@ -1909,19 +1910,19 @@ export default function ResellerDashboardPage() {
                   Plan {currentPlan?.name || 'Free'}
                 </button>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-mono truncate">
-                <span className="text-sky-400 font-bold">{reseller?.subdomain}.abonnementspro.com</span>
+              <div className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-400 font-mono truncate">
+                <span className="text-sky-400 font-bold truncate">{reseller?.subdomain}.abonnementspro.com</span>
               </div>
             </div>
           </div>
 
           {/* Right: Currency Switcher, Solde, Store link & Actions */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Quick Currency Selector */}
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value as any)}
-              className="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-sky-500 cursor-pointer hidden sm:block"
+              className="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-sky-500 cursor-pointer hidden md:block"
               title="Devise d'affichage"
             >
               <option value="XOF">XOF (FCFA)</option>
@@ -1933,12 +1934,12 @@ export default function ResellerDashboardPage() {
             {/* Quick Wallet Pill */}
             <button
               onClick={() => switchTab('wallet')}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 text-xs transition-all group"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 text-xs btn-tactile group"
               title="Voir mon portefeuille et demander un retrait"
             >
               <Coins className="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition-transform" />
               <span className="text-slate-400 hidden sm:inline">Solde :</span>
-              <span className="font-mono font-bold text-amber-400">
+              <span className="font-mono font-bold text-amber-400 text-[11px] sm:text-xs">
                 ${(reseller?.walletBalance || 0).toFixed(2)}
               </span>
             </button>
@@ -1948,7 +1949,8 @@ export default function ResellerDashboardPage() {
               href={storeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-sky-500/20"
+              className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md shadow-sky-500/20 btn-shimmer btn-tactile"
+              title="Voir ma vitrine en ligne"
             >
               <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
               <span className="hidden md:inline">Voir ma vitrine</span>
@@ -1957,7 +1959,7 @@ export default function ResellerDashboardPage() {
             {/* Share / Copy Link */}
             <button
               onClick={handleCopyLink}
-              className="p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all"
+              className="hidden sm:flex p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold items-center gap-1.5 btn-tactile"
               title="Copier le lien public de ma boutique"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1967,13 +1969,46 @@ export default function ResellerDashboardPage() {
             {/* Logout */}
             <button
               onClick={handleLogout}
-              className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-xs font-medium flex items-center gap-1.5 transition-all"
+              className="hidden sm:flex p-2 sm:px-3 sm:py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 text-xs font-medium items-center gap-1.5 btn-tactile"
               title="Déconnexion"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden lg:inline">Quitter</span>
             </button>
           </div>
+        </div>
+
+        {/* Mobile & Tablet Horizontal Quick-Tab Strip (< lg) */}
+        <div className="lg:hidden border-t border-slate-800/70 bg-slate-950/60 px-3 py-2 flex items-center gap-1.5 overflow-x-auto custom-scrollbar">
+          {NAV_GROUPS.flatMap((g) => g.items).map((item) => {
+            const isActive = activeTab === item.id;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => switchTab(item.id)}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 shrink-0 transition-all ${
+                  isActive
+                    ? 'bg-sky-500 text-slate-950 font-black shadow-sm'
+                    : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{item.label}</span>
+                {item.badge && (
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[9px] font-mono font-bold ${
+                      isActive
+                        ? 'bg-slate-950/20 text-slate-950'
+                        : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </header>
 
@@ -2239,42 +2274,42 @@ export default function ResellerDashboardPage() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2 shrink-0">
                   <button
                     onClick={() => setActiveTab('products')}
-                    className="px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
+                    className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm btn-tactile"
                   >
-                    <Package className="w-4 h-4 text-sky-400" />
-                    <span>Ajuster mes prix</span>
+                    <Package className="w-4 h-4 text-sky-400 shrink-0" />
+                    <span className="truncate">Ajuster mes prix</span>
                   </button>
                   <button
                     onClick={() => setActiveTab('storefront')}
-                    className="px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
+                    className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm btn-tactile"
                   >
-                    <Store className="w-4 h-4 text-amber-400" />
-                    <span>Changer mon design</span>
+                    <Store className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span className="truncate">Changer mon design</span>
                   </button>
                   <button
                     onClick={() => setActiveTab('wallet')}
-                    className="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm"
+                    className="col-span-2 sm:col-span-1 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-bold text-xs flex items-center justify-center gap-2 shadow-sm btn-shimmer btn-tactile"
                   >
-                    <Coins className="w-4 h-4 text-emerald-400" />
+                    <Coins className="w-4 h-4 text-emerald-400 shrink-0" />
                     <span>Retirer mes gains</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Executive KPI Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Executive KPI Cards - 2x2 on mobile, 4 cols on desktop */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {/* Turnover */}
-              <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg relative overflow-hidden group hover:border-slate-700 transition-all">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                    Chiffre d'Affaires
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg relative overflow-hidden group hover:border-slate-700 transition-all">
+                <div className="flex items-center justify-between mb-2 sm:mb-3 gap-1">
+                  <span className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider truncate">
+                    Chiffre d&apos;Affaires
                   </span>
-                  <div className="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
                     <DollarSign className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-black text-white font-mono tracking-tight">
+                <div className="text-xl sm:text-3xl font-black text-white font-mono tracking-tight">
                   ${orderStats.totalTurnover.toFixed(2)}
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-2 font-medium">
@@ -7653,12 +7688,26 @@ export default function ResellerDashboardPage() {
           </div>
 
           {/* Drawer Footer */}
-          <div className="pt-4 border-t border-slate-800 space-y-2 mt-6">
+          <div className="pt-4 border-t border-slate-800 space-y-2.5 mt-6">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <span className="text-[11px] font-bold text-slate-400">Devise :</span>
+              <select
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value as any)}
+                className="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-sky-500"
+              >
+                <option value="XOF">XOF (FCFA)</option>
+                <option value="XAF">XAF (FCFA)</option>
+                <option value="USD">USD ($)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+
             <a
               href={storeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md"
+              className="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-md btn-shimmer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Voir ma vitrine en ligne</span>
@@ -7679,7 +7728,7 @@ export default function ResellerDashboardPage() {
     {/* ======================================================== */}
     {/* MOBILE BOTTOM APP DOCK BAR (Visible on screens < lg)    */}
     {/* ======================================================== */}
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-xl px-3 py-2 flex items-center justify-between shadow-2xl">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-xl px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-between shadow-2xl">
       <button
         onClick={() => switchTab('overview')}
         className={`flex flex-col items-center gap-1 transition-all flex-1 ${
