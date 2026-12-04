@@ -80,17 +80,12 @@ async function processCallback(req: NextRequest) {
     }
   }
 
-  const statusFromData = String(
-    data.paymentStatus || data.status || verifiedPayment?.status || ''
-  ).toLowerCase();
-
+  // SECURITY: Never trust unverified query/body status alone — require verified Moneroo API response
+  const verifiedStatus = String(verifiedPayment?.status || '').toLowerCase();
   const isSuccessful =
-    statusFromData === 'success' ||
-    statusFromData === 'successful' ||
-    statusFromData === 'completed' ||
-    statusFromData === 'approved' ||
-    statusFromData === 'paid' ||
-    verifiedPayment?.is_processed === true;
+    Boolean(verifiedPayment) &&
+    (['success', 'successful', 'completed', 'approved', 'paid'].includes(verifiedStatus) ||
+      verifiedPayment?.is_processed === true);
 
   if (!ticketCode) {
     if (isBrowser) {

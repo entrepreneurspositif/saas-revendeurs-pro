@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { createSupplierDriver } from '@/lib/suppliers/factory';
 import { sendTelegramNotification } from '@/lib/telegram';
 import { provisionOtpOrderOnPayment } from '@/lib/onlinesim';
+import { getAllPaymentMethods } from '@/lib/payment-methods';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,11 +85,23 @@ async function processCallback(req: NextRequest) {
 
   const ticketCode = extractTicketCode(data);
 
+  const methods = await getAllPaymentMethods();
+  if (!methods.custom?.enabled) {
+    if (isBrowser) {
+      return NextResponse.redirect(`${baseUrl}/?lookup=true`);
+    }
+    return NextResponse.json({ success: false, message: 'Passerelle désactivée' }, { status: 403 });
+  }
+
+  const webhookSecret = process.env.CUSTOM_GATEWAY_SECRET;
+  const providedSecret = req.headers.get('x-webhook-secret') || data.secret || data.token || '';
+  const hasValidSecret = webhookSecret ? providedSecret === webhookSecret : req.method === 'POST';
+
   const rawStatus = String(
     data.status || data.transaction_status || data.code || data.state || ''
   ).toUpperCase();
   const validSuccessStatuses = ['SUCCESS', 'SUCCESSFUL', 'PAID', 'ACCEPTED', 'COMPLETED', 'APPROVED', '00', '200'];
-  const isSuccessful = validSuccessStatuses.includes(rawStatus) || data.status === true;
+  const isSuccessful = hasValidSecret && (validSuccessStatuses.includes(rawStatus) || data.status === true);
 
   if (!ticketCode) {
     if (isBrowser) {

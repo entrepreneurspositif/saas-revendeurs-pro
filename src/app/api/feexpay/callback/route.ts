@@ -98,15 +98,14 @@ async function processCallback(req: NextRequest) {
       ''
   ).toUpperCase();
   const validSuccessStatuses = ['SUCCESS', 'SUCCESSFUL', 'PAID', 'COMPLETED', 'APPROVED', '200'];
-  let isSuccessful = validSuccessStatuses.includes(rawStatus) || data.status === true;
-
-  // If browser redirect omitted `status` (e.g., FeexPay V2 redirect with only `reference`), verify via FeexPay API
   const feexRef = String(
     data.reference || data.id_transaction || data.transaction_id || data.order_id || data.ref || ''
   ).trim();
   const isExplicitFailure = ['FAILED', 'CANCELLED', 'CANCELED', 'ERROR', 'REJECTED'].includes(rawStatus);
 
-  if (!isSuccessful && !isExplicitFailure && feexRef) {
+  // SECURITY: Always verify transaction status directly with FeexPay API (never trust raw query/body status alone)
+  let isSuccessful = false;
+  if (!isExplicitFailure && feexRef) {
     try {
       const feexConfig = await getFeexPayConfig();
       if (feexConfig.apiKey) {
@@ -132,7 +131,7 @@ async function processCallback(req: NextRequest) {
         }
       }
     } catch (verifyErr) {
-      console.error('FeexPay status verification fallback error:', verifyErr);
+      console.error('FeexPay status verification error:', verifyErr);
     }
   }
 

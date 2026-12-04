@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createSupplierDriver } from '@/lib/suppliers/factory';
 import { sendResellerOrderNotificationEmail } from '@/lib/mail';
+import { sendTelegramNotification } from '@/lib/telegram';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,6 +79,38 @@ export async function POST(req: NextRequest) {
       const supplier = suppProd.supplier;
       supplierName = supplier.name;
 
+      // SECURITY: Reseller must pay the wholesale cost from their wallet before triggering a real supplier purchase
+      const wholesaleCost = Math.max(
+        0,
+        Number(
+          order.totalAmount > 0
+            ? order.totalAmount - (order.resellerProfit || 0)
+            : (suppProd.costPrice || 0) * (order.quantity || 1)
+        )
+      );
+
+      if (wholesaleCost > 0) {
+        const debitRes = await prisma.tenant.updateMany({
+          where: {
+            id: sessionToken,
+            walletBalance: { gte: wholesaleCost },
+          },
+          data: {
+            walletBalance: { decrement: wholesaleCost },
+          },
+        });
+
+        if (debitRes.count === 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: `Solde portefeuille revendeur insuffisant pour déclencher l'achat fournisseur ($${wholesaleCost.toFixed(2)} requis). Utilisez le paiement en ligne client ou saisissez des identifiants manuels.`,
+            },
+            { status: 402 }
+          );
+        }
+      }
+
       // Trigger purchase from supplier
       const driver = createSupplierDriver(supplier);
       const attemptKey = order.idempotencyKey
@@ -92,6 +125,13 @@ export async function POST(req: NextRequest) {
       });
 
       if (!purchaseRes.success) {
+        // Refund wholesale cost to reseller wallet if supplier purchase failed
+        if (wholesaleCost > 0) {
+          await prisma.tenant.update({
+            where: { id: sessionToken },
+            data: { walletBalance: { increment: wholesaleCost } },
+          }).catch(console.error);
+        }
         const isOutOfStock = purchaseRes.isOutOfStock || /stock|exceeds available stock|rupture/i.test(purchaseRes.message || '');
         if (isOutOfStock && suppProd) {
           await prisma.supplierProduct.update({
@@ -152,15 +192,23 @@ export async function POST(req: NextRequest) {
       where: { id: order.id },
     });
 
-    // Credit reseller profit to their wallet (exactly once)
-    if (order.resellerProfit > 0) {
-      await prisma.tenant.update({
-        where: { id: sessionToken },
-        data: {
-          walletBalance: { increment: order.resellerProfit },
-          totalEarnings: { increment: order.resellerProfit },
-        },
-      });
+    // Notify Super Admin on Telegram whenever a reseller triggers a supplier validation
+    if (!manualCredentials?.trim()) {
+      const wholesaleCostPaid = Math.max(
+        0,
+        Number(order.totalAmount - (order.resellerProfit || 0))
+      );
+      sendTelegramNotification({
+        title: `Validation Revendeur (${order.tenant?.storeName || sessionToken})`,
+        ticketCode: order.ticketCode || undefined,
+        orderId: order.id,
+        type: 'ORDER',
+        details: `${order.productTitle} (x${order.quantity}) via ${supplierName}`,
+        amount: `$${wholesaleCostPaid.toFixed(2)}`,
+        storeName: order.tenant?.storeName,
+        storeSubdomain: order.tenant?.subdomain,
+        tenantId: order.tenantId || undefined,
+      }).catch(console.error);
     }
 
     // Decrement supplier stock if supplier product exists
