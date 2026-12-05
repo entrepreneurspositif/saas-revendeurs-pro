@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
         customerInfoPlaceholder: p.customerInfoPlaceholder || null,
         updatedAt: p.updatedAt,
         stock: stock,
-        isAvailable: p.isActive && stock > 0 && isSupplierActive,
+        isAvailable: p.isActive && stock > 0 && (suppProd ? suppProd.isAvailable : true) && isSupplierActive,
       };
 
       // ONLY include supplier & wholesale financial details if adminMode is TRUE

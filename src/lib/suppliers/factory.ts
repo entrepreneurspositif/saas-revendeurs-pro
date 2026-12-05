@@ -40,10 +40,6 @@ export function createSupplierDriver(supplier: {
     return new InsightXProDriver(supplier.apiUrl, supplier.apiKey);
   }
 
-  if (typeLower === 'canboso' || urlLower.includes('canboso') || nameLower.includes('canboso')) {
-    return new CanbosoDriver(supplier.apiUrl, supplier.apiKey);
-  }
-
   if (
     typeLower === 'evoera' ||
     typeLower === 'evolutionera' ||
@@ -66,9 +62,14 @@ export function createSupplierDriver(supplier: {
     typeLower === 'digitastore' ||
     urlLower.includes('digitastore') ||
     nameLower.includes('digitastore') ||
+    nameLower.includes('digitalstore') ||
     keyLower.startsWith('rs_live_')
   ) {
     return new DigitaStoreDriver(supplier.apiUrl, supplier.apiKey);
+  }
+
+  if (typeLower === 'canboso' || urlLower.includes('canboso') || nameLower.includes('canboso')) {
+    return new CanbosoDriver(supplier.apiUrl, supplier.apiKey);
   }
 
   return new GenericSupplierDriver(supplier.apiUrl, supplier.apiKey, supplier.name || 'Fournisseur');

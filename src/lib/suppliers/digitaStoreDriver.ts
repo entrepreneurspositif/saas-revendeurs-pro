@@ -42,7 +42,13 @@ export class DigitaStoreDriver implements ISupplierDriver {
       const rawProducts: any[] = Array.isArray(data) ? data : data.products || data.data || [];
 
       return rawProducts.map((item) => {
-        const stock = Math.max(0, Math.floor(Number(item.stock ?? 0) || 0));
+        const rawStock = Math.max(0, Math.floor(Number(item.stock ?? 0) || 0));
+        const isExplicitlyUnavailable =
+          item.available === false ||
+          item.in_stock === false ||
+          item.out_of_stock === true ||
+          item.active === false;
+        const stock = isExplicitlyUnavailable ? 0 : rawStock;
         const price = Number(item.price ?? 0);
 
         return {
@@ -56,7 +62,7 @@ export class DigitaStoreDriver implements ISupplierDriver {
           sold: Number(item.sold ?? 0),
           image: item.image || null,
           emoji: item.emoji || null,
-          isAvailable: item.available !== false && stock > 0,
+          isAvailable: !isExplicitlyUnavailable && stock > 0,
           rawPayload: item,
         };
       });

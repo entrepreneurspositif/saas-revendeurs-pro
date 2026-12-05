@@ -135,7 +135,9 @@ export async function executeSupplierSync(supplierId?: string | null) {
         const extId = String(item.externalId);
         currentExternalIds.add(extId);
 
-        const stock = Math.max(0, Math.floor(Number(item.stock || 0)));
+        const rawStock = Math.max(0, Math.floor(Number(item.stock || 0)));
+        const isAvailable = item.isAvailable !== false && rawStock > 0;
+        const stock = isAvailable ? rawStock : 0;
         if (stock > 0) inStockTotal++;
         else outOfStockTotal++;
 
@@ -143,8 +145,13 @@ export async function executeSupplierSync(supplierId?: string | null) {
         const mapKey = `${supplier.id}_${extId}`;
         const existing = suppProdMap.get(mapKey);
 
-        // Fast diffing: skip DB write if price & stock haven't changed
-        if (existing && existing.costPrice === costPrice && existing.stock === stock) {
+        // Fast diffing: skip DB write if price, stock & availability haven't changed
+        if (
+          existing &&
+          existing.costPrice === costPrice &&
+          existing.stock === stock &&
+          existing.isAvailable === isAvailable
+        ) {
           totalSynced++;
           continue;
         }
